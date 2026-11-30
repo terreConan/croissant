@@ -2,6 +2,9 @@
   "name": "croissant",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-13",
+  // build the site before every deploy, so `npx wrangler deploy` works on its own
+  // (Cloudflare's Git builds run only that command, with no separate build step)
+  "build": { "command": "npm run build" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
