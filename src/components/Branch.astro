@@ -101,7 +101,7 @@ const strands = 36;
     border: 0;
     background: transparent;
     text-align: left;
-    cursor: pointer;
+    cursor: var(--hand);
     border-radius: 12px;
     transition: background-color 150ms ease;
   }
@@ -152,7 +152,7 @@ const strands = 36;
   .card :global(.card-media) { width: 100%; height: auto; border-radius: var(--r-media); outline: 1px solid var(--img-edge); outline-offset: -1px; margin-top: 10px; }
   .media-link { display: block; border-radius: var(--r-media); }
   .card-clay { display: grid; place-items: center; padding: 12px 0 4px; }
-  .yt { position: relative; display: block; padding: 0; border: 0; cursor: pointer; overflow: hidden; aspect-ratio: 16 / 9; background: var(--ink); }
+  .yt { position: relative; display: block; padding: 0; border: 0; cursor: var(--hand); overflow: hidden; aspect-ratio: 16 / 9; background: var(--ink); }
   .yt img, .card :global(iframe.card-media) { width: 100%; height: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border: 0; }
   .yt-play {
     position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; border-radius: 50%;

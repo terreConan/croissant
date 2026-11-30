@@ -28,7 +28,7 @@ export const education: Item[] = [
 
 export const wins: Item[] = [
   { id: 'logic-olympiad', name: 'International Logic Olympiad', line: '2nd and 4th worldwide; hosted by Stanford, sponsored by Jane Street', icon: 'icon-stanford-tree' },
-  { id: 'acsl', name: 'American Computer Science League', line: 'Gold Medalist using C++', icon: 'icon-medal' },
+  { id: 'acsl', name: 'American Computer Science League', line: 'Gold Medalist using C++', icon: 'icon-acsl' }, // previous: icon-medal
   { id: 'conrad', name: 'Conrad Innovator', line: 'YOLOv8 glasses for hazards', icon: 'icon-yolo-glasses' },
 ];
 
