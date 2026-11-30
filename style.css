@@ -1,12 +1,12 @@
 :root {
-  --bg: #000000;
+  --bg: #0a0a0a;
   --text: #d6cabb;
   --dim: #9c8b78;
   --strong: #f8efe3;
   --font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, "Segoe UI", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --tip: #1f1a16;
-  --veil: rgba(0, 0, 0, 0.85);
+  --veil: rgba(10, 10, 10, 0.88);
   --band: 46vh;
   --band-compact: 28vh;
   --column: min(480px, 42vw);

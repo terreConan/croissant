@@ -694,7 +694,7 @@
     summer: { every: 3, speed: 0.35, up: true, sway: 0.006, cols: ['255,232,170'], dens: 1.35, ground: [246, 214, 150] },
     autumn: { every: 2, speed: 0.5, up: false, sway: 0.04, cols: ['236,120,48', '214,64,40', '240,180,60'], dens: 1.3, ground: [196, 158, 96], fleck: [222, 96, 44] },
   };
-  const THEME_COLOR = { spring: '#1f3326', summer: '#1a3693', autumn: '#3b2811', winter: '#000000' };
+  const THEME_COLOR = { spring: '#1f3326', summer: '#1a3693', autumn: '#3b2811', winter: '#0a0a0a' };
 
   const sceneFor = (name) => scenes[name] || (scenes[name] = paint(make(builders[name])));
   function paint(scene) {
