@@ -428,7 +428,7 @@ user approves.
   in only once it has loaded, so two never show half-drawn together. Each painting carries a 24 px
   inline preview (LQIP) behind it. Day/night now always comes from the sun calculation (no flip when
   the weather arrives).
-- The caption is now a sibling laid over the frame, so desktop layouts can move it:
+- The caption is now a sibling laid over the frame. Desktop layouts were tried and dropped; the original stays:
   `?layout=compact` (smaller glass caption, taller painting) and `?layout=below` (painting uncovered,
   headline and controls under it). Phones keep the overlay.
 - Films clay loads with the page and skips the pop-in (`<Clay eager>`).

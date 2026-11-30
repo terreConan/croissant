@@ -66,7 +66,6 @@ const scenes = [
         const time = q.get('time') === 'day' || q.get('time') === 'night' ? q.get('time') : (window.sunUp(...at) ? 'day' : 'night');
         hero.dataset.city = city;
         hero.dataset.time = time;
-        if (q.get('layout')) hero.dataset.layout = q.get('layout');
         for (const el of hero.querySelectorAll('.scene')) {
           const img = el.querySelector('img');
           if (el.dataset.scene === city && el.dataset.time === time) { el.classList.add('on'); img.loading = 'eager'; img.fetchPriority = 'high'; }
@@ -95,7 +94,7 @@ const scenes = [
 </section>
 
 <style>
-  /* the caption is laid over the painting (same grid cell), or under it with ?layout=below */
+  /* the caption is laid over the painting (same grid cell) */
   .hero { padding-top: 64px; display: grid; grid-template-columns: minmax(0, 1fr); }
   .frame {
     grid-area: 1 / 1;
@@ -197,29 +196,6 @@ const scenes = [
   }
   .toggle button[aria-pressed='true'] { background: var(--on-image); color: var(--ink); }
   .toggle button:focus-visible { outline-color: var(--on-image); outline-offset: 1px; border-radius: 999px; }
-
-  /* desktop layouts to compare (?layout=compact|below); phones keep the overlay */
-  @media (min-width: 900px) {
-    .hero[data-layout='compact'] .frame { height: min(84svh, 800px); }
-    .hero[data-layout='compact'] .caption { width: min(100% - 56px, 430px); padding: 22px 26px; border-radius: 18px; }
-    .hero[data-layout='compact'] .line { font-size: clamp(1.5rem, 1rem + 1vw, 1.95rem); max-width: 21ch; }
-    .hero[data-layout='compact'] .meta { margin-top: 16px; }
-
-    .hero[data-layout='below'] .frame { height: min(76svh, 700px); }
-    .hero[data-layout='below'] .caption {
-      grid-area: 2 / 1; align-self: start; width: auto; margin: clamp(22px, 2.6vw, 36px) 0 0; padding: 0;
-      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px 40px;
-      color: var(--ink); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible;
-    }
-    .hero[data-layout='below'] .caption::before { display: none; }
-    .hero[data-layout='below'] .line { text-shadow: none; max-width: 26ch; }
-    .hero[data-layout='below'] .meta { margin-top: 0; flex-direction: column; align-items: flex-end; gap: 12px; }
-    .hero[data-layout='below'] .live { color: var(--ink-2); }
-    .hero[data-layout='below'] .toggle { background: var(--wash); }
-    .hero[data-layout='below'] .toggle button { color: var(--ink-2); }
-    .hero[data-layout='below'] .toggle button[aria-pressed='true'] { background: var(--ink); color: var(--sweep); }
-    .hero[data-layout='below'] .toggle button:focus-visible { outline-color: var(--ink); }
-  }
 
   @media (max-width: 640px) {
     .hero { padding-top: 64px; }
