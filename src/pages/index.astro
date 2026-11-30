@@ -1,0 +1,88 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Tile from '../components/Tile.astro';
+import Clay from '../components/Clay.astro';
+import { work, sideQuests } from '../data/work';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Andrew Shin</title>
+  <meta name="description" content="andrew shin, cs & ee at columbia." />
+  <meta name="theme-color" content="#eceae5" />
+  <link rel="icon" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <script is:inline>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+  <Nav />
+  <main>
+    <Hero />
+
+    <section class="about wrap" id="about" aria-labelledby="about-h">
+      <h2 class="section-head" id="about-h">about</h2>
+      <div class="about-grid">
+        <p class="about-text">i like the movie <em>serendipity</em>: it’s pretty boggling (and invaluable in a way) to think that the tiniest changes in the past could have meant such a varying future. so i enjoy going out to cafes on a whim, stargazing in the park, or yapping with friends at nighttime.</p>
+        <Clay name="scene-park-night" size={220} class="about-clay" />
+      </div>
+      <dl class="facts">
+        <div><dt class="muted">nostalgic for</dt><dd>san diego, south korea</dd></div>
+        <div><dt class="muted">exploring the nooks &amp; crannies of</dt><dd>nyc</dd></div>
+        <div><dt class="muted">school</dt><dd>columbia, 1 train passenger</dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap" id="work" aria-labelledby="work-h">
+      <h2 class="section-head" id="work-h">work</h2>
+      <div class="grid work">
+        {work.map((item) => <Tile item={item} size={item.video ? 'wide' : 'half'} />)}
+      </div>
+    </section>
+
+    <section class="wrap" id="side-quests" aria-labelledby="side-h">
+      <h2 class="section-head" id="side-h">side quests</h2>
+      <div class="grid side">
+        {sideQuests.map((item) => <Tile item={item} size="third" />)}
+      </div>
+    </section>
+
+    <section class="wrap stub" id="say-hi" aria-labelledby="hi-h">
+      <h2 class="section-head" id="hi-h">say hi</h2>
+      <p><a href="mailto:andrew.shin@columbia.edu">andrew.shin@columbia.edu</a></p>
+    </section>
+  </main>
+
+  <script>
+    import '../scripts/clay';
+    import '../scripts/sheets';
+  </script>
+</body>
+</html>
+
+<style>
+  .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(24px, 5vw, 64px); align-items: center; }
+  .about-text { font-size: clamp(1.375rem, 1rem + 1.4vw, 2.125rem); line-height: 1.3; letter-spacing: -0.02em; max-width: 30ch; }
+  .about-text em { font-style: normal; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: clamp(40px, 6vw, 72px) 0 0; padding-top: 20px; border-top: 1px solid var(--line); }
+  .facts dt { font-size: var(--step--1); }
+  .facts dd { margin: 4px 0 0; }
+
+  .grid { display: grid; gap: clamp(56px, 6vw, 72px) clamp(16px, 2.4vw, 28px); }
+  .work { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .work > :global(.wide) { grid-column: 1 / -1; }
+  .side { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .stub { padding-bottom: 160px; }
+
+  @media (max-width: 959px) {
+    .side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 759px) {
+    .work, .side { grid-template-columns: minmax(0, 1fr); }
+    .about-grid { grid-template-columns: minmax(0, 1fr); }
+    .facts { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  }
+</style>
