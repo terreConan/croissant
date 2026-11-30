@@ -19,11 +19,6 @@
   --glass: rgb(255 255 255 / 0.56);
   --glass-edge: rgb(255 255 255 / 0.7);
   --glass-shadow: rgb(30 26 20 / 0.25);
-  /* stand-in putty, removed once the clay renders land */
-  --putty-hi: #f3ece2;
-  --putty: #d9cdbd;
-  --putty-lo: #c2b3a0;
-  --putty-ink: #7d6f5e;
   --shade: rgb(40 34 26 / 0.08);
 
   --sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;

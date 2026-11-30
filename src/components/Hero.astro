@@ -1,23 +1,36 @@
 ---
-import { Picture } from 'astro:assets';
-// shortcut: photo stand-ins until the clay dioramas (scene-bow-bridge, scene-torrey-pine) are generated
-import nyc from '../assets/standin/nyc.jpg';
-import sd from '../assets/standin/sd.jpg';
+import { getImage } from 'astro:assets';
+import bowWide from '../assets/scenes/scene-bow-bridge.jpg';
+import bowTall from '../assets/scenes/scene-bow-bridge-portrait.jpg';
+import pineWide from '../assets/scenes/scene-torrey-pine.jpg';
+import pineTall from '../assets/scenes/scene-torrey-pine-portrait.jpg';
+
+// art direction: wide clay diorama for landscape viewports, a recomposed portrait one for tall ones (phones, tablets)
+const art = async (wide: ImageMetadata, tall: ImageMetadata) => {
+  const sets = await Promise.all([
+    ...(['avif', 'webp'] as const).map((format) => getImage({ src: tall, format, widths: [480, 720, 1080, 1440] })),
+    ...(['avif', 'webp'] as const).map((format) => getImage({ src: wide, format, widths: [960, 1440, 2400] })),
+  ]);
+  const fallback = await getImage({ src: wide, format: 'jpg', width: 1440 });
+  return { sets, fallback };
+};
 
 const scenes = [
-  { id: 'ny', label: 'new york', img: nyc, alt: 'Bow Bridge in Central Park, trees turning in autumn' },
-  { id: 'sd', label: 'san diego', img: sd, alt: 'Cliffs and a Torrey pine over the Pacific at sunset' },
+  { id: 'ny', label: 'new york', alt: 'Clay diorama of Bow Bridge in Central Park, autumn trees over the lake', ...(await art(bowWide, bowTall)) },
+  { id: 'sd', label: 'san diego', alt: 'Clay diorama of a Torrey pine on a sandstone bluff over the Pacific at sunset', ...(await art(pineWide, pineTall)) },
 ];
 ---
 <section class="hero wrap" id="top" data-city="ny" aria-label="intro">
   <div class="frame">
     {scenes.map((s, i) => (
-      <Picture
-        src={s.img} alt={s.alt} class="scene" data-scene={s.id}
-        formats={['avif', 'webp']} widths={[640, 960, 1440, 1800]}
-        sizes="(min-width: 1280px) 1200px, calc(100vw - 32px)"
-        loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'}
-      />
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={s.sets[0].srcSet.attribute} sizes="calc(100vw - 32px)" />
+        <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset={s.sets[1].srcSet.attribute} sizes="calc(100vw - 32px)" />
+        <source type="image/avif" srcset={s.sets[2].srcSet.attribute} sizes="(min-width: 1280px) 1200px, calc(100vw - 32px)" />
+        <source type="image/webp" srcset={s.sets[3].srcSet.attribute} sizes="(min-width: 1280px) 1200px, calc(100vw - 32px)" />
+        <img src={s.fallback.src} alt={s.alt} data-scene={s.id} width="1440" height="810"
+          loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} decoding="async" />
+      </picture>
     ))}
 
     <div class="caption glass">
@@ -84,7 +97,7 @@ const scenes = [
     gap: 10px 16px;
   }
   .live { display: flex; align-items: center; gap: 0.9em; margin: 0; }
-  .live span:empty { display: none; }
+  .live span:empty:not(.dot) { display: none; }
   .dot {
     width: 7px; height: 7px; border-radius: 50%;
     background: var(--pine);
