@@ -59,10 +59,9 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '1x0000000000000000
   .box {
     max-width: 880px;
     background: var(--tile);
-    border: 1px solid var(--line);
     border-radius: var(--r-tile);
     padding: 6px clamp(18px, 3vw, 32px) clamp(18px, 3vw, 28px);
-    box-shadow: 0 24px 60px -44px var(--shadow-lift);
+    box-shadow: 0 1px 2px var(--shade), 0 24px 60px -40px var(--shadow-lift);
   }
   .field {
     display: grid;
@@ -104,7 +103,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '1x0000000000000000
     border-radius: 999px; padding: 9px 22px; cursor: pointer; font-weight: 500;
     transition: opacity 150ms ease, scale 150ms ease-out;
   }
-  .send:disabled { opacity: 0.5; cursor: progress; }
+  .send:disabled { background: var(--disabled); border-color: var(--disabled); color: var(--tile); cursor: progress; }
   .send:focus-visible { border-radius: 999px; }
   @media (prefers-reduced-motion: no-preference) { .send:not(:disabled):active, .copy:active { scale: 0.96; } }
 
@@ -113,8 +112,10 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '1x0000000000000000
     margin-top: clamp(48px, 7vw, 88px);
     padding-top: 20px;
     border-top: 1px solid var(--line);
-    font-size: var(--step--1);
+    font-size: 0.75rem;
+    color: var(--ink-2);
   }
+  .foot p :global(span) { color: var(--ink-2); }
   .social { display: flex; gap: 6px; margin-left: auto; }
   .social a {
     width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;

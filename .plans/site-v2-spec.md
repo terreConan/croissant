@@ -268,3 +268,15 @@ user approves.
   Instagram icon links. Deploy needs: Email Routing on andrshin.com, `andrew.shin@columbia.edu`
   verified as a destination, a Turnstile widget (site key as `PUBLIC_TURNSTILE_SITE_KEY` at build,
   secret via `wrangler secret put TURNSTILE_SECRET`).
+
+## Round 5 changes (2026-11-30)
+
+- Education line is `class of 2030` (`1 train passenger` removed by request).
+- Hero meta: `weather · time` only (city name removed; the dot is by request).
+- Branch: the card is centred beside the list; the link sits right after the line (before the
+  image); the wire is a bundle of pale white veins with small capillaries, soft shadow, slow drift.
+- Clay: about uses `scene-park-walk` (previous `scene-park-night` kept for revert). CSI, Brown and
+  Camp Lapu-lapu re-made as freestanding sculptures; the flat originals are kept as `*-flat`
+  (src/assets/clay, public/clay3d) for revert.
+- Apple-style pass: larger, heavier section headlines; 48px nav with small links; borderless
+  white cards with soft depth; Apple-blue link colour; small grey footer.

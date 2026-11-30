@@ -39,8 +39,8 @@ const scenes = [
       <div class="meta">
         <p class="live mono">
           <span data-weather></span>
+          <span class="sep" aria-hidden="true">·</span>
           <time data-clock></time>
-          <span data-place>new york</span>
         </p>
         <div class="toggle" role="group" aria-label="city">
           {scenes.map((s, i) => (
@@ -53,7 +53,7 @@ const scenes = [
 </section>
 
 <style>
-  .hero { padding-top: 72px; }
+  .hero { padding-top: 64px; }
   .frame {
     position: relative;
     display: grid;
@@ -80,18 +80,18 @@ const scenes = [
     padding: clamp(20px, 3vw, 36px) clamp(20px, 3vw, 40px);
     border-radius: 20px;
     color: var(--on-image);
-    background: rgb(255 255 255 / 0.12);
+    background: var(--glass-dark);
     -webkit-backdrop-filter: blur(18px) saturate(1.4) brightness(0.92);
     backdrop-filter: blur(18px) saturate(1.4) brightness(0.92);
-    border: 1px solid rgb(255 255 255 / 0.32);
-    box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset;
+    border: 1px solid var(--glass-dark-edge);
+    box-shadow: 0 1px 0 var(--glass-dark-hi) inset;
     overflow: hidden;
   }
   .caption::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 7px);
+    background: repeating-linear-gradient(90deg, var(--glass-ribs) 0 1px, transparent 1px 7px);
     pointer-events: none;
   }
   .line {
@@ -101,7 +101,7 @@ const scenes = [
     letter-spacing: -0.025em;
     font-weight: 500;
     max-width: 24ch;
-    text-shadow: 0 1px 12px rgb(0 0 0 / 0.18);
+    text-shadow: 0 1px 12px var(--text-lift);
   }
   .meta {
     position: relative;
@@ -112,10 +112,10 @@ const scenes = [
     justify-content: space-between;
     gap: 10px 16px;
   }
-  .live { display: flex; align-items: center; gap: 0.75em; margin: 0; color: var(--on-image-2); font-size: var(--step--1); }
-  .live span:empty { display: none; }
+  .live { display: flex; align-items: center; gap: 0.5em; margin: 0; color: var(--on-image-2); font-size: var(--step--1); }
+  .live [data-weather]:empty, .live [data-weather]:empty + .sep { display: none; }
 
-  .toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: rgb(255 255 255 / 0.16); }
+  .toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--glass-pill); }
   .toggle button {
     border: 0;
     background: transparent;
@@ -143,11 +143,9 @@ const scenes = [
   const hero = document.querySelector<HTMLElement>('.hero')!;
   const zones = { ny: 'America/New_York', sd: 'America/Los_Angeles' } as const;
   const coords = { ny: [40.71, -74.01], sd: [32.93, -117.26] } as const;
-  const places = { ny: 'new york', sd: 'san diego' } as const;
   type City = keyof typeof zones;
   const clock = hero.querySelector<HTMLTimeElement>('[data-clock]')!;
   const weather = hero.querySelector<HTMLElement>('[data-weather]')!;
-  const place = hero.querySelector<HTMLElement>('[data-place]')!;
   const buttons = hero.querySelectorAll<HTMLButtonElement>('[data-to]');
   const cache: Partial<Record<City, string>> = {};
 
@@ -177,7 +175,6 @@ const scenes = [
   function set(c: City) {
     city = c;
     hero.dataset.city = c;
-    place.textContent = places[c];
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.to === c)));
     hero.querySelectorAll<HTMLElement>('.scene').forEach((el) => el.toggleAttribute('aria-hidden', el.dataset.scene !== c));
     weather.textContent = cache[c] ?? '';

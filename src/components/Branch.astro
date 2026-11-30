@@ -1,6 +1,6 @@
 ---
-// A list that branches: pick a row and a live wire runs from it to a detail card in the open
-// space on the right. On narrow screens the card drops in under the row instead.
+// A list that branches: pick a row and a bundle of pale veins runs from it to a detail card
+// centred beside the list. On narrow screens the card drops in under the row instead.
 import { Image } from 'astro:assets';
 import Clay from './Clay.astro';
 import type { Item } from '../data/work';
@@ -8,6 +8,8 @@ import type { Item } from '../data/work';
 interface Props { id: string; items: Item[] }
 const { id, items } = Astro.props;
 const panelId = `${id}-panel`;
+const strands = 4;
+const twigs = 6;
 ---
 <div class="branch" data-branch>
   <ul class="list" role="list">
@@ -26,10 +28,19 @@ const panelId = `${id}-panel`;
   </ul>
 
   <svg class="wire" aria-hidden="true">
-    <path class="wire-base" pathLength="1" />
-    <path class="wire-flow" />
-    <circle class="node" r="3.5" />
-    <circle class="node end" r="3.5" />
+    <defs>
+      <filter id={`${id}-glow`} x="-20%" y="-50%" width="140%" height="200%">
+        <feDropShadow class="under" dx="0" dy="1.2" stdDeviation="1.2" flood-opacity="0.38" />
+        <feDropShadow class="halo" dx="0" dy="0" stdDeviation="3" flood-opacity="0.9" />
+      </filter>
+    </defs>
+    <g filter={`url(#${id}-glow)`}>
+      {Array.from({ length: strands }, (_, k) => <path class="vein" data-k={k} pathLength="1" />)}
+      {Array.from({ length: twigs }, () => <path class="twig" pathLength="1" />)}
+      <path class="pulse" pathLength="1" />
+      <circle class="node" r="4" />
+      <circle class="node end" r="4" />
+    </g>
   </svg>
 
   <div class="panel" id={panelId} role="region" aria-live="polite" aria-label={`${id} details`}>
@@ -38,6 +49,11 @@ const panelId = `${id}-panel`;
         <h3 class="card-name">{item.name}</h3>
         {item.role && <p class="card-role">{item.role}</p>}
         <p class:list={['card-line', { proof: !item.image }]}>{item.line}</p>
+        {item.link && (
+          <a class="card-link" href={item.link.href} target="_blank" rel="noopener">
+            {item.link.label}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </a>
+        )}
         {item.video ? (
           <video class="card-media" controls preload="none" playsinline poster={item.image?.src} width={item.image?.width} height={item.image?.height}>
             <source src={item.video} type="video/mp4" />
@@ -51,7 +67,6 @@ const panelId = `${id}-panel`;
         ) : (
           <div class="card-clay"><Clay name={item.icon} size={150} /></div>
         )}
-        {item.link && <a class="card-link" href={item.link.href} target="_blank" rel="noopener">{item.link.label}</a>}
       </article>
     ))}
   </div>
@@ -62,8 +77,8 @@ const panelId = `${id}-panel`;
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: clamp(40px, 7vw, 112px);
-    align-items: start;
+    gap: var(--col-gap);
+    align-items: center; /* the card sits centred on the list */
   }
   .list { list-style: none; margin: 0; padding: 0; }
   .list li { border-top: 1px solid var(--line); }
@@ -74,7 +89,7 @@ const panelId = `${id}-panel`;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: 14px;
-    padding: 12px 6px;
+    padding: 12px 8px;
     border: 0;
     background: transparent;
     text-align: left;
@@ -84,54 +99,71 @@ const panelId = `${id}-panel`;
   }
   .row:focus-visible { outline-offset: -2px; }
   @media (hover: hover) and (pointer: fine) { .row:hover { background: var(--wash); } }
+  .row[aria-expanded='true'] { background: var(--tile); box-shadow: 0 1px 2px var(--shade), 0 8px 24px -16px var(--shadow-rest); }
   .text { display: grid; gap: 1px; min-width: 0; }
   .name { font-weight: 600; letter-spacing: -0.01em; }
   .sub { color: var(--ink-2); font-size: var(--step--1); }
   .chev { width: 14px; color: var(--ink-2); transition: translate 250ms var(--ease-out), color 150ms ease; }
-  .row[aria-expanded='true'] .chev { color: var(--accent); translate: 3px 0; }
-  .row[aria-expanded='true'] .name { color: var(--ink); }
+  .row[aria-expanded='true'] .chev { color: var(--ink); translate: 3px 0; }
 
-  /* the wire */
+  /* the veins: pale, braided strands with a soft shadow so white reads on paper */
   .wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-  .wire-base { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-opacity: 0.5; stroke-dasharray: 1; stroke-dashoffset: 0; }
-  .wire-flow { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 2 14; }
-  .node { fill: var(--accent); }
-  .wire.drawing .wire-base { animation: draw 600ms var(--ease-out) both; }
+  .wire .under { flood-color: var(--vein-shadow); }
+  .wire .halo { flood-color: var(--vein); }
+  .vein { fill: none; stroke: var(--vein); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .vein[data-k='0'] { stroke-width: 2.2; }
+  .vein[data-k='1'] { stroke-width: 1.2; stroke-opacity: 0.95; }
+  .vein[data-k='2'] { stroke-width: 0.8; stroke-opacity: 0.9; }
+  .vein[data-k='3'] { stroke-width: 0.6; stroke-opacity: 0.85; }
+  .twig { fill: none; stroke: var(--vein); stroke-width: 0.9; stroke-linecap: round; stroke-dasharray: 1; }
+  .wire.drawing .twig { animation: draw 500ms 300ms var(--ease-out) both; }
+  .pulse { fill: none; stroke: var(--vein); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 0.02 0.98; }
+  .node { fill: var(--vein); }
+  .wire.drawing .vein { animation: draw 700ms var(--ease-out) both; }
+  .wire.drawing .vein[data-k='1'] { animation-delay: 60ms; }
+  .wire.drawing .vein[data-k='2'] { animation-delay: 120ms; }
+  .wire.drawing .vein[data-k='3'] { animation-delay: 180ms; }
   @keyframes draw { from { stroke-dashoffset: 1; } }
   @media (prefers-reduced-motion: no-preference) {
-    .wire-flow { animation: flow 1.6s linear infinite; }
-    @keyframes flow { to { stroke-dashoffset: -16; } }
+    .pulse { animation: flow 2.4s linear infinite; }
+    @keyframes flow { to { stroke-dashoffset: -1; } }
   }
-  @media (prefers-reduced-motion: reduce) { .wire-flow { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .pulse { display: none; } }
 
-  .panel { position: relative; will-change: transform; transition: translate 450ms var(--ease-out); }
+  .panel { display: grid; justify-items: center; }
   .card {
+    width: min(100%, 520px);
     display: grid;
-    gap: 10px;
-    padding: clamp(18px, 2.4vw, 26px);
+    gap: 8px;
+    padding: clamp(20px, 2.6vw, 28px);
     background: var(--tile);
-    border: 1px solid var(--line);
     border-radius: var(--r-tile);
-    box-shadow: 0 20px 50px -34px var(--shadow-lift);
+    box-shadow: 0 1px 2px var(--shade), 0 24px 60px -36px var(--shadow-lift);
   }
   .card[hidden] { display: none; }
   @media (prefers-reduced-motion: no-preference) {
-    .card:not([hidden]) { animation: rise 360ms var(--ease-out) both; }
+    .card:not([hidden]) { animation: rise 380ms var(--ease-out) both; }
     @keyframes rise { from { opacity: 0; translate: 0 8px; } }
   }
   .card-name { font-size: var(--step-1); letter-spacing: -0.02em; }
-  .card-role { color: var(--ink-2); font-size: var(--step--1); margin-top: -6px; }
-  .card-line { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.55; }
+  .card-role { color: var(--ink-2); font-size: var(--step--1); margin-top: -4px; }
+  .card-line { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.55; margin-top: 4px; }
   .card-line.proof { color: var(--ink); font-size: 1.5rem; letter-spacing: -0.01em; }
-  .card :global(.card-media) { width: 100%; height: auto; border-radius: var(--r-media); outline: 1px solid var(--img-edge); outline-offset: -1px; margin-top: 6px; }
+  .card-link {
+    justify-self: start; display: inline-flex; align-items: center; gap: 2px;
+    color: var(--link); font-size: var(--step--1); text-decoration: none;
+  }
+  .card-link svg { width: 12px; margin-top: 1px; }
+  @media (hover: hover) and (pointer: fine) { .card-link:hover { text-decoration: underline; } }
+  .card :global(.card-media) { width: 100%; height: auto; border-radius: var(--r-media); outline: 1px solid var(--img-edge); outline-offset: -1px; margin-top: 10px; }
   .media-link { display: block; border-radius: var(--r-media); }
   .card-clay { display: grid; place-items: center; padding: 12px 0 4px; }
-  .card-link { justify-self: start; color: var(--ink); font-size: var(--step--1); }
 
   @media (max-width: 899px) {
     .branch { grid-template-columns: minmax(0, 1fr); }
     .wire { display: none; }
-    .panel { translate: none !important; padding: 4px 0 16px; }
+    .panel { padding: 4px 0 16px; justify-items: stretch; }
+    .card { width: 100%; }
     .panel:not(.inline) { display: none; }
   }
 </style>
@@ -139,44 +171,76 @@ const panelId = `${id}-panel`;
 <script>
   const narrow = matchMedia('(max-width: 899px)');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
+  // each strand bows away from the main line (along its normal) and drifts on its own phase
+  const STRANDS = [
+    { a: 0, b: 0, p: 0 },
+    { a: 16, b: -12, p: 1.3 },
+    { a: -20, b: 14, p: 2.6 },
+    { a: 30, b: 22, p: 4.1 },
+  ];
+  // capillaries: where along the main vein they sprout, which side, and how long
+  const TWIGS = [
+    { u: 0.22, side: 1, len: 22 }, { u: 0.34, side: -1, len: 16 }, { u: 0.48, side: 1, len: 28 },
+    { u: 0.6, side: -1, len: 20 }, { u: 0.72, side: 1, len: 14 }, { u: 0.84, side: -1, len: 18 },
+  ];
+  type P = [number, number];
+  const bez = (p0: P, p1: P, p2: P, p3: P, u: number): P => {
+    const v = 1 - u;
+    return [
+      v * v * v * p0[0] + 3 * v * v * u * p1[0] + 3 * v * u * u * p2[0] + u * u * u * p3[0],
+      v * v * v * p0[1] + 3 * v * v * u * p1[1] + 3 * v * u * u * p2[1] + u * u * u * p3[1],
+    ];
+  };
 
   for (const branch of document.querySelectorAll<HTMLElement>('[data-branch]')) {
     const list = branch.querySelector<HTMLElement>('.list')!;
     const panel = branch.querySelector<HTMLElement>('.panel')!;
     const wire = branch.querySelector<SVGSVGElement>('.wire')!;
-    const base = wire.querySelector<SVGPathElement>('.wire-base')!;
-    const flow = wire.querySelector<SVGPathElement>('.wire-flow')!;
+    const veins = [...wire.querySelectorAll<SVGPathElement>('.vein')];
+    const twigEls = [...wire.querySelectorAll<SVGPathElement>('.twig')];
+    const pulse = wire.querySelector<SVGPathElement>('.pulse')!;
     const [n1, n2] = wire.querySelectorAll<SVGCircleElement>('.node');
     const rows = [...branch.querySelectorAll<HTMLButtonElement>('.row')];
     let current = rows[0];
-    let seen = false;
     let t = 0;
 
-    const geometry = () => {
+    const draw = () => {
+      if (narrow.matches) return;
       const b = branch.getBoundingClientRect();
       const r = current.getBoundingClientRect();
-      const p = panel.getBoundingClientRect();
-      return { x1: r.right - b.left + 6, y1: r.top - b.top + r.height / 2, x2: p.left - b.left - 6, y2: p.top - b.top + 34 };
-    };
-
-    // the wire breathes: control points drift a few pixels on slow sine waves
-    const draw = () => {
-      const { x1, y1, x2, y2 } = geometry();
+      const card = panel.querySelector<HTMLElement>('.card:not([hidden])');
+      if (!card) return;
+      const c = card.getBoundingClientRect();
+      const x1 = r.right - b.left + 8, y1 = r.top - b.top + r.height / 2;
+      const x2 = c.left - b.left - 8, y2 = c.top - b.top + Math.min(56, c.height / 2);
       const dx = (x2 - x1) * 0.5;
-      const wob = still.matches ? 0 : 7;
-      const d = `M ${x1} ${y1} C ${x1 + dx} ${y1 + Math.sin(t) * wob}, ${x2 - dx} ${y2 + Math.cos(t * 0.8) * wob}, ${x2} ${y2}`;
-      base.setAttribute('d', d);
-      flow.setAttribute('d', d);
+      const live = still.matches ? 0 : 1;
+      const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+      const nx = -(y2 - y1) / len, ny = (x2 - x1) / len; // unit normal to the chord
+      const ctrl = (s: typeof STRANDS[number]): [P, P, P, P] => {
+        const w1 = s.a + Math.sin(t + s.p) * 6 * live;
+        const w2 = s.b + Math.cos(t * 0.8 + s.p) * 6 * live;
+        return [[x1, y1], [x1 + dx + nx * w1, y1 + ny * w1], [x2 - dx + nx * w2, y2 + ny * w2], [x2, y2]];
+      };
+      const d = ([a, b, c, e]: [P, P, P, P]) => `M ${a[0]} ${a[1]} C ${b[0]} ${b[1]}, ${c[0]} ${c[1]}, ${e[0]} ${e[1]}`;
+      const main = ctrl(STRANDS[0]);
+      veins.forEach((v, k) => v.setAttribute('d', d(ctrl(STRANDS[k]))));
+      pulse.setAttribute('d', d(main));
+      // twigs sprout off the main vein, curl a little, and sway
+      TWIGS.forEach((tw, k) => {
+        const [px, py] = bez(...main, tw.u);
+        const [qx, qy] = bez(...main, Math.min(1, tw.u + 0.02));
+        const tl = Math.hypot(qx - px, qy - py) || 1;
+        const tx = (qx - px) / tl, ty = (qy - py) / tl;
+        const sway = Math.sin(t * 1.3 + k) * 4 * live;
+        const ex = px + nx * tw.side * tw.len + tx * tw.len * 0.6;
+        const ey = py + ny * tw.side * tw.len + ty * tw.len * 0.6;
+        const cx = px + nx * tw.side * tw.len * 0.2 + tx * tw.len * 0.5 + nx * sway;
+        const cy = py + ny * tw.side * tw.len * 0.2 + ty * tw.len * 0.5 + ny * sway;
+        twigEls[k].setAttribute('d', `M ${px} ${py} Q ${cx} ${cy}, ${ex} ${ey}`);
+      });
       n1.setAttribute('cx', String(x1)); n1.setAttribute('cy', String(y1));
       n2.setAttribute('cx', String(x2)); n2.setAttribute('cy', String(y2));
-    };
-
-    // keep the card level with the chosen row, and the section tall enough to hold it
-    const place = () => {
-      if (narrow.matches) { branch.style.minHeight = ''; return; }
-      const top = current.getBoundingClientRect().top - list.getBoundingClientRect().top - 10;
-      panel.style.translate = `0 ${Math.max(0, top)}px`;
-      branch.style.minHeight = `${Math.max(list.offsetHeight, Math.max(0, top) + panel.offsetHeight)}px`;
     };
 
     const show = (row: HTMLButtonElement) => {
@@ -186,7 +250,6 @@ const panelId = `${id}-panel`;
       panel.querySelectorAll<HTMLElement>('[data-for]').forEach((c) => { c.hidden = c.dataset.for !== key; });
       if (narrow.matches) { row.parentElement!.append(panel); panel.classList.add('inline'); }
       else if (panel.classList.contains('inline')) { list.after(panel); panel.classList.remove('inline'); }
-      place();
       wire.classList.remove('drawing'); void wire.getBBox(); wire.classList.add('drawing');
       requestAnimationFrame(draw);
     };
@@ -202,17 +265,15 @@ const panelId = `${id}-panel`;
       history.replaceState(null, '', `#${row.id}`);
     }));
 
-    // animate only while the section is on screen
+    // the veins drift only while the section is on screen
     let raf = 0;
-    const loop = () => { t += 0.016; draw(); raf = requestAnimationFrame(loop); };
+    const loop = () => { t += 0.012; draw(); raf = requestAnimationFrame(loop); };
     new IntersectionObserver(([e]) => {
-      seen = e.isIntersecting;
       cancelAnimationFrame(raf);
-      if (seen && !narrow.matches) { if (still.matches) draw(); else loop(); }
+      if (e.isIntersecting && !narrow.matches) { if (still.matches) draw(); else loop(); }
     }).observe(branch);
 
-    panel.addEventListener('transitionend', draw);
-    addEventListener('resize', () => { place(); draw(); });
+    addEventListener('resize', draw);
     narrow.addEventListener('change', () => show(current));
 
     const hashed = rows.find((r) => `#${r.id}` === location.hash);

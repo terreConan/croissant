@@ -40,7 +40,7 @@ const { stack } = Astro.props;
   }
   .controls button svg { width: 14px; }
   .controls button:focus-visible { border-radius: 50%; }
-  .controls button:disabled { opacity: 0.35; cursor: default; }
+  .controls button:disabled { color: var(--disabled); background: transparent; border-color: var(--line); cursor: default; }
   @media (hover: hover) and (pointer: fine) { .controls button:not(:disabled):hover { background: var(--sweep-hi); } }
   @media (prefers-reduced-motion: no-preference) { .controls button:not(:disabled):active { scale: 0.96; } }
 
@@ -55,7 +55,7 @@ const { stack } = Astro.props;
     /* bleed to the right edge of the screen so the row reads as continuing */
     margin-right: calc(-1 * var(--gutter));
     padding-right: var(--gutter);
-    mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+    mask-image: linear-gradient(90deg, var(--mask) calc(100% - 48px), transparent);
   }
   .track::-webkit-scrollbar { display: none; }
   .track:focus-visible { outline-offset: 4px; border-radius: 12px; }

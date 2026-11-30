@@ -14,11 +14,14 @@
   --sweep: #fcf8f5;
   --sweep-hi: #fff1ea;
   --tile: #ffffff;
-  --ink: #1b1918;
-  --ink-2: #6b6460;
+  --ink: #1d1d1f;
+  --ink-2: #6e6b68;
   --line: #ece4df;
   --accent: #2c7a86;
   --danger: #a8433a;
+  --link: #0066cc;
+  --vein: #ffffff;
+  --vein-shadow: #5a4034;
   --glass: rgb(252 248 245 / 0.72);
   --glass-edge: rgb(255 255 255 / 0.7);
   --glass-shadow: rgb(60 40 30 / 0.12);
@@ -34,6 +37,15 @@
   --clay-shadow: rgb(70 48 32 / 0.2);
   --on-image: #ffffff;
   --on-image-2: rgb(255 255 255 / 0.86);
+  --glass-dark: rgb(255 255 255 / 0.12);
+  --glass-dark-edge: rgb(255 255 255 / 0.32);
+  --glass-dark-hi: rgb(255 255 255 / 0.35);
+  --glass-ribs: rgb(255 255 255 / 0.07);
+  --glass-pill: rgb(255 255 255 / 0.16);
+  --text-lift: rgb(0 0 0 / 0.18);
+  --mask: #000;
+  --disabled: #b9b2ad;
+  --col-gap: clamp(48px, 8vw, 128px);
 
   --sans: 'Raveo', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --mono: var(--sans);
@@ -43,7 +55,7 @@
   --step--2: 0.8125rem;
   --step-1: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
   --step-hero: clamp(1.625rem, 1.05rem + 2.3vw, 2.875rem);
-  --step-section: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
+  --step-section: clamp(2rem, 1.45rem + 2.2vw, 3.25rem);
 
   --gutter: clamp(16px, 4vw, 40px);
   --max: 1200px;
@@ -100,9 +112,9 @@ p { margin: 0; text-wrap: pretty; }
 .section-head {
   font-size: var(--step-section);
   line-height: 1.05;
-  letter-spacing: -0.03em;
-  font-weight: 600;
-  margin-block: clamp(72px, 9vw, 128px) clamp(18px, 2.5vw, 28px);
+  letter-spacing: -0.035em;
+  font-weight: 650;
+  margin-block: clamp(88px, 10vw, 144px) clamp(22px, 3vw, 36px);
 }
 
 /* shared 3D clay canvas (src/scripts/clay3d.ts): above content, below the nav, never takes clicks */

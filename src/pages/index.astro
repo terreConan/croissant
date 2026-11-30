@@ -32,7 +32,7 @@ import { stacks } from '../data/photos';
       <h2 class="section-head" id="about-h">about</h2>
       <div class="about-grid" data-clay-host>
         <p class="about-text">i like the movie <em>serendipity</em>: it’s pretty boggling (and invaluable in a way) to think that the tiniest changes in the past could have meant such a varying future. so i enjoy going out to cafes on a whim, stargazing in the park, or yapping with friends at nighttime.</p>
-        <Clay name="scene-park-night" size={240} />
+        <Clay name="scene-park-walk" size={240} /> {/* previous: scene-park-night */}
       </div>
       <dl class="facts">
         <div><dt>nostalgic for</dt><dd>san diego, south korea</dd></div>
@@ -85,7 +85,7 @@ import { stacks } from '../data/photos';
 </html>
 
 <style>
-  .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(24px, 6vw, 96px); align-items: center; }
+  .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--col-gap); align-items: center; }
   .about-text { font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); line-height: 1.38; letter-spacing: -0.015em; max-width: 34ch; }
   .about-text em { font-style: normal; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
   .facts {
@@ -97,7 +97,7 @@ import { stacks } from '../data/photos';
   .facts .food { display: flex; align-items: center; gap: 10px; margin-top: -6px; }
 
   /* heading on the left, rows on the right: short sections without the empty sprawl */
-  .side-by-side { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 7vw, 112px); align-items: start; }
+  .side-by-side { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--col-gap); align-items: start; }
   .side-by-side .rows { margin-top: clamp(72px, 9vw, 128px); }
 
   .strips { display: grid; gap: clamp(32px, 4vw, 48px); }
