@@ -20,6 +20,17 @@ export type Item = {
   link?: { href: string; label: string };
 };
 
+// LinkedIn: "B.S. Computer Science, Minor in EE"; modern/index.html: "class of 2030", "1 train passenger"
+export const education: Item[] = [
+  { id: 'columbia', name: 'Columbia University', role: 'B.S. Computer Science, Minor in EE', line: 'class of 2030, 1 train passenger', icon: 'icon-columbia-crown' },
+];
+
+export const wins: Item[] = [
+  { id: 'logic-olympiad', name: 'International Logic Olympiad', line: '2nd and 4th worldwide; hosted by Stanford, sponsored by Jane Street', icon: 'icon-stanford-tree' },
+  { id: 'acsl', name: 'American Computer Science League', line: 'Gold Medalist using C++', icon: 'icon-medal' },
+  { id: 'conrad', name: 'Conrad Innovator', line: 'YOLOv8 glasses for hazards', icon: 'icon-yolo-glasses' },
+];
+
 export const work: Item[] = [
   {
     id: 'inpho', name: 'InPhO', role: 'Research Assistant', icon: 'icon-inpho-sep',

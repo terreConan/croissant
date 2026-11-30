@@ -1,38 +1,37 @@
-<nav class="nav glass" aria-label="main">
-  <a href="#top" class="name">andrew shin</a>
-  <span class="links">
-    <a href="#about">about</a>
-    <a href="#work">work</a>
-    <a href="#say-hi">say hi</a>
-  </span>
+<!-- Apple-style bar: full width, translucent, hairline below; contents align to the page grid -->
+<nav class="nav" aria-label="main">
+  <div class="wrap inner">
+    <a href="#top" class="name">andrew shin</a>
+    <span class="links">
+      <a href="#about">about</a>
+      <a href="#work">work</a>
+      <a href="#off-the-clock">life</a>
+      <a href="#say-hi">say hi</a>
+    </span>
+  </div>
 </nav>
 
 <style>
   .nav {
     position: fixed;
     z-index: 20;
-    top: 16px;
-    left: 50%;
-    translate: -50% 0;
-    display: flex;
-    align-items: center;
-    gap: clamp(16px, 4vw, 40px);
-    padding: 6px 6px 6px 18px;
-    border-radius: 999px;
-    font-size: var(--step--1);
-    white-space: nowrap;
+    inset: 0 0 auto;
+    height: 52px;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    backdrop-filter: blur(20px) saturate(1.8);
+    border-bottom: 1px solid var(--line);
   }
-  .name { font-weight: 600; text-decoration: none; letter-spacing: -0.01em; }
-  .links { display: flex; gap: 2px; }
+  .inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .name { font-weight: 600; font-size: 0.9375rem; letter-spacing: -0.01em; text-decoration: none; }
+  .links { display: flex; gap: clamp(14px, 3vw, 32px); }
   .links a {
+    font-size: var(--step--2);
     text-decoration: none;
     color: var(--ink-2);
-    padding: 7px 12px;
-    border-radius: 999px;
-    transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    transition: color 150ms ease;
   }
-  @media (hover: hover) {
-    .links a:hover { color: var(--ink); background: var(--wash); }
+  @media (hover: hover) and (pointer: fine) {
+    .links a:hover { color: var(--ink); }
   }
-  .nav a:focus-visible { border-radius: 999px; }
 </style>

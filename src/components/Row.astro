@@ -1,0 +1,31 @@
+---
+// A quiet static row: clay icon, name, and one or two lines under it (education, wins).
+import Clay from './Clay.astro';
+import type { Item } from '../data/work';
+
+interface Props { item: Item }
+const { item } = Astro.props;
+---
+<div class="row" id={item.id} data-clay-host>
+  <Clay name={item.icon} size={52} />
+  <span class="text">
+    <span class="name">{item.name}</span>
+    {item.role && <span class="sub">{item.role}</span>}
+    <span class="sub">{item.line}</span>
+  </span>
+</div>
+
+<style>
+  .row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    padding: 12px 6px;
+    border-top: 1px solid var(--line);
+  }
+  .row:last-child { border-bottom: 1px solid var(--line); }
+  .text { display: grid; gap: 1px; min-width: 0; }
+  .name { font-weight: 600; letter-spacing: -0.01em; }
+  .sub { color: var(--ink-2); font-size: var(--step--1); }
+</style>

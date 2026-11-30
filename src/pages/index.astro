@@ -2,9 +2,13 @@
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
-import Tile from '../components/Tile.astro';
+import Row from '../components/Row.astro';
+import Branch from '../components/Branch.astro';
+import Strip from '../components/Strip.astro';
+import Contact from '../components/Contact.astro';
 import Clay from '../components/Clay.astro';
-import { work, sideQuests } from '../data/work';
+import { education, work, sideQuests, wins } from '../data/work';
+import { stacks } from '../data/photos';
 ---
 <!doctype html>
 <html lang="en">
@@ -13,9 +17,10 @@ import { work, sideQuests } from '../data/work';
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Andrew Shin</title>
   <meta name="description" content="andrew shin, cs & ee at columbia." />
-  <meta name="theme-color" content="#eceae5" />
+  <meta name="theme-color" content="#fcf8f5" />
   <link rel="icon" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preload" href="/fonts/raveo-vf.woff2" as="font" type="font/woff2" crossorigin />
   <script is:inline>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -25,64 +30,85 @@ import { work, sideQuests } from '../data/work';
 
     <section class="about wrap" id="about" aria-labelledby="about-h">
       <h2 class="section-head" id="about-h">about</h2>
-      <div class="about-grid">
+      <div class="about-grid" data-clay-host>
         <p class="about-text">i like the movie <em>serendipity</em>: it’s pretty boggling (and invaluable in a way) to think that the tiniest changes in the past could have meant such a varying future. so i enjoy going out to cafes on a whim, stargazing in the park, or yapping with friends at nighttime.</p>
-        <Clay name="scene-park-night" size={220} class="about-clay" />
+        <Clay name="scene-park-night" size={240} />
       </div>
       <dl class="facts">
-        <div><dt class="muted">nostalgic for</dt><dd>san diego, south korea</dd></div>
-        <div><dt class="muted">exploring the nooks &amp; crannies of</dt><dd>nyc</dd></div>
-        <div><dt class="muted">school</dt><dd>columbia, 1 train passenger</dd></div>
+        <div><dt>nostalgic for</dt><dd>san diego, south korea</dd></div>
+        <div><dt>exploring the nooks &amp; crannies of</dt><dd>nyc</dd></div>
+        <div data-clay-host><dt>favorite food</dt><dd class="food"><Clay name="icon-sukiyaki" size={56} /> sukiyaki</dd></div>
       </dl>
+    </section>
+
+    <section class="wrap side-by-side" id="education" aria-labelledby="edu-h">
+      <h2 class="section-head" id="edu-h">education</h2>
+      <div class="rows">{education.map((item) => <Row item={item} />)}</div>
     </section>
 
     <section class="wrap" id="work" aria-labelledby="work-h">
       <h2 class="section-head" id="work-h">work</h2>
-      <div class="grid work">
-        {work.map((item) => <Tile item={item} size={item.video ? 'wide' : 'half'} />)}
-      </div>
+      <Branch id="work" items={work} />
     </section>
 
     <section class="wrap" id="side-quests" aria-labelledby="side-h">
       <h2 class="section-head" id="side-h">side quests</h2>
-      <div class="grid side">
-        {sideQuests.map((item) => <Tile item={item} size="third" />)}
-      </div>
+      <Branch id="side-quests" items={sideQuests} />
     </section>
 
-    <section class="wrap stub" id="say-hi" aria-labelledby="hi-h">
-      <h2 class="section-head" id="hi-h">say hi</h2>
-      <p><a href="mailto:andrew.shin@columbia.edu">andrew.shin@columbia.edu</a></p>
+    <section class="wrap side-by-side" id="wins" aria-labelledby="wins-h">
+      <h2 class="section-head" id="wins-h">wins</h2>
+      <div class="rows">{wins.map((item) => <Row item={item} />)}</div>
     </section>
+
+    <section class="wrap" id="off-the-clock" aria-labelledby="clock-h">
+      <h2 class="section-head" id="clock-h">off the clock</h2>
+      <div class="strips">{stacks.map((stack) => <Strip stack={stack} />)}</div>
+    </section>
+
+    <Contact />
   </main>
 
   <script>
     import '../scripts/clay';
-    import '../scripts/sheets';
+
+    // real 3D clay: only after the page has settled, never for reduced motion or without WebGL
+    const canGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
+    const start = () => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !canGL()) return;
+      import('../scripts/clay3d');
+    };
+    const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 1200));
+    if (document.readyState === 'complete') idle(start); else addEventListener('load', () => idle(start), { once: true });
   </script>
 </body>
 </html>
 
 <style>
-  .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(24px, 5vw, 64px); align-items: center; }
-  .about-text { font-size: clamp(1.375rem, 1rem + 1.4vw, 2.125rem); line-height: 1.3; letter-spacing: -0.02em; max-width: 30ch; }
+  .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(24px, 6vw, 96px); align-items: center; }
+  .about-text { font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); line-height: 1.38; letter-spacing: -0.015em; max-width: 34ch; }
   .about-text em { font-style: normal; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
-  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: clamp(40px, 6vw, 72px) 0 0; padding-top: 20px; border-top: 1px solid var(--line); }
-  .facts dt { font-size: var(--step--1); }
-  .facts dd { margin: 4px 0 0; }
-
-  .grid { display: grid; gap: clamp(56px, 6vw, 72px) clamp(16px, 2.4vw, 28px); }
-  .work { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .work > :global(.wide) { grid-column: 1 / -1; }
-  .side { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
-  .stub { padding-bottom: 160px; }
-
-  @media (max-width: 959px) {
-    .side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
+    margin: clamp(32px, 5vw, 56px) 0 0; padding-top: 20px; border-top: 1px solid var(--line);
   }
-  @media (max-width: 759px) {
-    .work, .side { grid-template-columns: minmax(0, 1fr); }
-    .about-grid { grid-template-columns: minmax(0, 1fr); }
-    .facts { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .facts dt { font-size: var(--step--1); color: var(--ink-2); }
+  .facts dd { margin: 4px 0 0; }
+  .facts .food { display: flex; align-items: center; gap: 10px; margin-top: -6px; }
+
+  /* heading on the left, rows on the right: short sections without the empty sprawl */
+  .side-by-side { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 7vw, 112px); align-items: start; }
+  .side-by-side .rows { margin-top: clamp(72px, 9vw, 128px); }
+
+  .strips { display: grid; gap: clamp(32px, 4vw, 48px); }
+
+  @media (max-width: 899px) {
+    .side-by-side { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .side-by-side .rows { margin-top: 0; }
+  }
+  @media (max-width: 640px) {
+    .about-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+    .about-text { justify-self: start; }
+    .facts { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   }
 </style>

@@ -74,18 +74,35 @@ Anything not covered here: ask, don't guess. Never invent claims, stats, quotes 
 
 ## 2. Page structure
 
-One page. Order: **hero → about → work → side quests → wins → off the clock → say hi**.
-Section headings lowercase, no period: `about`, `work`, `side quests`, `wins`, `off the clock`, `say hi`.
+One page. Order: **hero → about → education → work → side quests → wins → off the clock → say hi**.
+Section headings lowercase, no period, modest size (Apple/ASK restraint, not poster-sized).
+
+**Changed 2026-11-29:** work, side quests, wins and education are quiet **list rows** (hairline
+separators, clay icon on the left, name + role), not cards. Work and side-quest rows expand in place
+(`<details>`) to show the line, the artifact and the link; education and wins rows are static.
+Education: Columbia University, `B.S. Computer Science, Minor in EE` (LinkedIn), `class of 2030, 1 train
+passenger` (modern/), with a clay Columbia crown. The about `school` fact moved here.
 
 Nav: floating liquid-glass pill. Left `andrew shin`; right `work · about · say hi`. Compacts on
 scroll. Anchor links, keyboard reachable, visible focus.
 
 ## 3. Hero
 
-- Framed wide scene (Mo's pattern, my execution): a **clay diorama** filling a rounded frame, with
-  a liquid-glass caption card holding the hero line + meta line.
-- Two scenes: **Bow Bridge in Central Park** (new york, ET) and **a Torrey pine on the bluff over
-  the ocean** (san diego, PT).
+- Framed wide scene (Mo's pattern, my execution) with a liquid-glass caption card holding the hero
+  line + meta line.
+- **Changed again 2026-11-29:** sources are Unsplash-licensed photos (free commercial use, no
+  attribution required): NYC https://unsplash.com/photos/OSaPnIE_IW8 , SD
+  https://unsplash.com/photos/a-lifeguard-tower-on-the-beach-at-sunset (photo-1635810305256), animated at
+  1080p; desktop gets the 1080p loop, tall screens a 720p encode of the same loop cropped on the
+  subject. The live dot is removed from the meta line.
+- **Changed 2026-11-29:** the scenes are **not clay**. Each city is a silent, seamless 5s video loop
+  (Seedance 2.5, 720p) over a poster image (frame 0, AVIF/WebP, the LCP). NYC animates the owner's
+  own Bow Bridge photo; SD animates the earlier photoreal La Jolla still. Wide loop for landscape
+  viewports, vertical loop for tall ones. Video loads after `load`, plays only for the active city,
+  pauses off-screen, never plays under reduced motion (poster only). The clay dioramas stay in
+  assets/generated as unused originals.
+- Two scenes: **Bow Bridge in Central Park** (new york, ET) and **the San Diego coast**
+  (san diego, PT).
 - Small `new york / san diego` toggle pill in the caption swaps scene (crossfade), clock time zone,
   weather and place. Reduced motion: instant swap.
 - Default scene by visitor's coast: Pacific time zones (`America/Los_Angeles`, `Vancouver`,
@@ -133,9 +150,12 @@ replaces a real photo of work.
   tap. Android may use `deviceorientation` without a prompt; iOS never asks.
 - `prefers-reduced-motion`: objects sit still, no pop-in, no tilt, no crossfade.
 - Decorative: `aria-hidden="true"`, `alt=""`, `pointer-events: none` — never block clicks.
-- Static clay images are the shipping version. Real 3D (image-to-3D GLB in one shared three.js
-  canvas) and turntable video are **optional, asked after clay images are approved, cost quoted
-  first**; static images stay as fallback.
+- **Changed 2026-11-29: every clay object is real 3D.** Tripo H3.1 image-to-3D GLBs (compressed with
+  `scripts/compress-3d.sh`: meshopt + 512px WebP, ~50–70KB each) drawn in one shared, fixed,
+  click-through three.js canvas (scissor viewports per slot), lazy-loaded at idle after `load`,
+  paused when nothing is on screen. Hovering a card (or the about section) spins its object one full
+  turn on a spring with a small lift; touch devices get one turn as the object arrives. Static clay
+  images stay as the fallback (no WebGL, reduced motion, and inside sheets). No turntable videos.
 
 ## 5. Cards
 
@@ -149,9 +169,10 @@ replaces a real photo of work.
 
 ## 6. off the clock
 
-Three fanned photo stacks (museums / travel & cooking / friends) with captions. Tap/Enter a stack
-to open a swipeable viewer (arrow keys, swipe, Esc, counter `3 / 32` in mono). Photos lazy-loaded,
-AVIF/WebP 1x/2x via Astro image pipeline. Reduced motion: no fan animation.
+Three photo stacks (museums / travel & cooking / friends) with captions. Each stack is itself
+scrollable: a native scroll-snap track dressed as a pile of prints (swipe, trackpad, arrow keys,
+prev/next buttons, mono counter `3 / 32`). Photos lazy-loaded, AVIF/WebP via Astro. Every photo has
+descriptive alt text (src/data/photos.ts); people are never named.
 
 ## 7. Visual direction
 
@@ -224,3 +245,26 @@ user approves.
 ## Open items (ask when reached)
 - Logic @ Stanford: any real artifact (photo, certificate, problem set) for its card?
 - Which clay image models Higgsfield offers today (decided at step 12.2 with both shown).
+
+## Round 4 changes (2026-11-30) — these supersede earlier sections where they conflict
+
+- **Palette:** warm paper `#fcf8f5` with blush light pooling at the edges (owner's johnathanmo
+  reference); colour comes from the paintings and the clay; accent teal `#2c7a86` for the wire and focus.
+- **Type:** Raveo (Jakub Foglar, OFL-1.1, self-hosted variable woff2 + license in public/fonts).
+  The earlier "no Inter" rule is waived by request (Raveo is an Inter fork). Geist removed.
+- **Nav:** Apple-style full-width translucent bar, 52px, hairline below, contents aligned to the
+  page grid: name left; about · work · life · say hi right.
+- **Hero:** static impressionist paintings (Higgsfield GPT Image 2.6) of Bow Bridge and Torrey Pines,
+  wide + portrait each; reeded-glass caption with white type; the `cs & ee` line is removed;
+  no video.
+- **About:** facts add `favorite food: sukiyaki` with a clay + 3D sukiyaki.
+- **Work / side quests:** a branching list. Choosing a row draws a live, gently undulating wire to
+  a detail card in the open space on the right (line, image linked to the project, link). Phones:
+  the card opens under the tapped row. Education and wins are static rows beside their headings.
+- **Off the clock:** three horizontally scrolling rows of photos at natural aspect (not stacks).
+- **Say hi:** Mo-style form (To + copy, From, Subject, Message, Send) that really sends through
+  `worker/index.ts` → Email Routing `send_email`, Turnstile-verified, honeypot, length limits,
+  header-injection safe. Footer: copyright, made in New York, set in Raveo, GitHub / LinkedIn /
+  Instagram icon links. Deploy needs: Email Routing on andrshin.com, `andrew.shin@columbia.edu`
+  verified as a destination, a Turnstile widget (site key as `PUBLIC_TURNSTILE_SITE_KEY` at build,
+  secret via `wrangler secret put TURNSTILE_SECRET`).

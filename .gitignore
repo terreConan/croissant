@@ -26,3 +26,6 @@ dist/
 
 # full-size Higgsfield originals; the site serves compressed copies from src/assets and public/
 assets/generated/
+
+# local worker secrets
+.dev.vars

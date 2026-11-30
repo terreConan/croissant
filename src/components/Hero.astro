@@ -1,14 +1,15 @@
 ---
 import { getImage } from 'astro:assets';
-import bowWide from '../assets/scenes/scene-bow-bridge.jpg';
-import bowTall from '../assets/scenes/scene-bow-bridge-portrait.jpg';
-import pineWide from '../assets/scenes/scene-torrey-pine.jpg';
-import pineTall from '../assets/scenes/scene-torrey-pine-portrait.jpg';
+// impressionist paintings (generated, Higgsfield) of Bow Bridge and Torrey Pines; static by request
+import nyWide from '../assets/hero/ny-wide.jpg';
+import nyTall from '../assets/hero/ny-tall.jpg';
+import sdWide from '../assets/hero/sd-wide.jpg';
+import sdTall from '../assets/hero/sd-tall.jpg';
 
-// art direction: wide clay diorama for landscape viewports, a recomposed portrait one for tall ones (phones, tablets)
+// art direction: wide painting for landscape viewports, a vertical one for tall screens
 const art = async (wide: ImageMetadata, tall: ImageMetadata) => {
   const sets = await Promise.all([
-    ...(['avif', 'webp'] as const).map((format) => getImage({ src: tall, format, widths: [480, 720, 1080, 1440] })),
+    ...(['avif', 'webp'] as const).map((format) => getImage({ src: tall, format, widths: [480, 720, 1080] })),
     ...(['avif', 'webp'] as const).map((format) => getImage({ src: wide, format, widths: [960, 1440, 2400] })),
   ]);
   const fallback = await getImage({ src: wide, format: 'jpg', width: 1440 });
@@ -16,28 +17,27 @@ const art = async (wide: ImageMetadata, tall: ImageMetadata) => {
 };
 
 const scenes = [
-  { id: 'ny', label: 'new york', alt: 'Clay diorama of Bow Bridge in Central Park, autumn trees over the lake', ...(await art(bowWide, bowTall)) },
-  { id: 'sd', label: 'san diego', alt: 'Clay diorama of a Torrey pine on a sandstone bluff over the Pacific at sunset', ...(await art(pineWide, pineTall)) },
+  { id: 'ny', label: 'new york', alt: 'An impressionist painting of Bow Bridge in Central Park in autumn, rowboats on the lake', ...(await art(nyWide, nyTall)) },
+  { id: 'sd', label: 'san diego', alt: 'An impressionist painting of a lifeguard tower on Torrey Pines beach at sunset', ...(await art(sdWide, sdTall)) },
 ];
 ---
 <section class="hero wrap" id="top" data-city="ny" aria-label="intro">
   <div class="frame">
     {scenes.map((s, i) => (
-      <picture>
+      <picture class="scene" data-scene={s.id}>
         <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={s.sets[0].srcSet.attribute} sizes="calc(100vw - 32px)" />
         <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset={s.sets[1].srcSet.attribute} sizes="calc(100vw - 32px)" />
         <source type="image/avif" srcset={s.sets[2].srcSet.attribute} sizes="(min-width: 1280px) 1200px, calc(100vw - 32px)" />
         <source type="image/webp" srcset={s.sets[3].srcSet.attribute} sizes="(min-width: 1280px) 1200px, calc(100vw - 32px)" />
-        <img src={s.fallback.src} alt={s.alt} data-scene={s.id} width="1440" height="810"
+        <img src={s.fallback.src} alt={s.alt} width="1440" height="810"
           loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} decoding="async" />
       </picture>
     ))}
 
-    <div class="caption glass">
+    <div class="caption">
       <h1 class="line">hey! i’m andrew, and ever since watching the matrix i’ve been charmed by new things.</h1>
       <div class="meta">
         <p class="live mono">
-          <span class="dot" aria-hidden="true"></span>
           <span data-weather></span>
           <time data-clock></time>
           <span data-place>new york</span>
@@ -48,100 +48,101 @@ const scenes = [
           ))}
         </div>
       </div>
-      <p class="school muted">cs &amp; ee at columbia, class of 2030</p>
     </div>
   </div>
 </section>
 
 <style>
-  .hero { padding-top: 88px; }
+  .hero { padding-top: 72px; }
   .frame {
     position: relative;
     display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     border-radius: var(--r-frame);
     overflow: hidden;
-    height: min(82svh, 760px);
-    min-height: 520px;
+    height: min(80svh, 740px);
+    min-height: 500px;
     background: var(--line);
-    box-shadow: 0 30px 60px -40px var(--shadow-lift);
   }
-  .frame { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
-  .frame > :global(picture) { grid-area: 1 / 1; min-height: 0; }
-  .frame :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .hero :global(img[data-scene]) { transition: opacity 600ms var(--ease-out); }
-  .hero[data-city='ny'] :global(img[data-scene='sd']),
-  .hero[data-city='sd'] :global(img[data-scene='ny']) { opacity: 0; }
+  .scene { grid-area: 1 / 1; min-height: 0; transition: opacity 600ms var(--ease-out); }
+  .scene img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero[data-city='ny'] .scene[data-scene='sd'],
+  .hero[data-city='sd'] .scene[data-scene='ny'] { opacity: 0; }
 
+  /* reeded glass: blur plus fine vertical ribs, white type on top */
   .caption {
     grid-area: 1 / 1;
     align-self: end;
     justify-self: start;
-    margin: clamp(12px, 3vw, 32px);
-    padding: clamp(18px, 2.4vw, 28px) clamp(18px, 2.6vw, 32px);
-    border-radius: 22px;
-    max-width: 44rem;
+    width: min(100% - 2 * clamp(12px, 2.5vw, 28px), 680px);
     position: relative;
+    margin: clamp(12px, 2.5vw, 28px);
+    padding: clamp(20px, 3vw, 36px) clamp(20px, 3vw, 40px);
+    border-radius: 20px;
+    color: var(--on-image);
+    background: rgb(255 255 255 / 0.12);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4) brightness(0.92);
+    backdrop-filter: blur(18px) saturate(1.4) brightness(0.92);
+    border: 1px solid rgb(255 255 255 / 0.32);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset;
+    overflow: hidden;
+  }
+  .caption::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 7px);
+    pointer-events: none;
   }
   .line {
+    position: relative;
     font-size: var(--step-hero);
-    line-height: 1.08;
-    letter-spacing: -0.03em;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
     font-weight: 500;
+    max-width: 24ch;
+    text-shadow: 0 1px 12px rgb(0 0 0 / 0.18);
   }
   .meta {
-    margin-top: clamp(14px, 2vw, 22px);
+    position: relative;
+    margin-top: clamp(16px, 2.4vw, 28px);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 10px 16px;
   }
-  .live { display: flex; align-items: center; gap: 0.9em; margin: 0; }
-  .live span:empty:not(.dot) { display: none; }
-  .dot {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: var(--pine);
-    box-shadow: 0 0 0 3px var(--pine-halo);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .dot { animation: breathe 2.4s ease-in-out infinite; }
-    @keyframes breathe { 50% { box-shadow: 0 0 0 5px var(--pine-halo-out); } }
-  }
-  .school { margin-top: 4px; font-size: var(--step--1); }
+  .live { display: flex; align-items: center; gap: 0.75em; margin: 0; color: var(--on-image-2); font-size: var(--step--1); }
+  .live span:empty { display: none; }
 
-  .toggle {
-    display: inline-flex;
-    padding: 3px;
-    border-radius: 999px;
-    background: var(--wash);
-  }
+  .toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: rgb(255 255 255 / 0.16); }
   .toggle button {
     border: 0;
     background: transparent;
-    padding: 6px 12px;
+    padding: 6px 14px;
     border-radius: 999px;
-    font-size: var(--step--1);
+    font-size: var(--step--2);
     cursor: pointer;
-    color: var(--ink-2);
+    color: var(--on-image-2);
     transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
   }
-  .toggle button[aria-pressed='true'] { background: var(--tile); color: var(--ink); box-shadow: 0 1px 2px var(--shadow-faint); }
-  .toggle button:focus-visible { outline-offset: 1px; border-radius: 999px; }
+  .toggle button[aria-pressed='true'] { background: var(--on-image); color: var(--ink); }
+  .toggle button:focus-visible { outline-color: var(--on-image); outline-offset: 1px; border-radius: 999px; }
 
   @media (max-width: 640px) {
-    .hero { padding-top: 76px; }
-    .frame { height: 82svh; min-height: 560px; border-radius: 26px; }
-    .caption { border-radius: 18px; }
+    .hero { padding-top: 64px; }
+    .frame { height: 78svh; min-height: 540px; border-radius: 22px; }
+    .caption { border-radius: 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .hero :global(img[data-scene]) { transition: none; }
+    .scene { transition: none; }
   }
 </style>
 
 <script>
   const hero = document.querySelector<HTMLElement>('.hero')!;
   const zones = { ny: 'America/New_York', sd: 'America/Los_Angeles' } as const;
-  const coords = { ny: [40.71, -74.01], sd: [32.72, -117.16] } as const;
+  const coords = { ny: [40.71, -74.01], sd: [32.93, -117.26] } as const;
   const places = { ny: 'new york', sd: 'san diego' } as const;
   type City = keyof typeof zones;
   const clock = hero.querySelector<HTMLTimeElement>('[data-clock]')!;
@@ -158,8 +159,7 @@ const scenes = [
 
   let city: City = 'ny';
   const tick = () => {
-    const t = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: zones[city] }).format(new Date());
-    clock.textContent = t.toLowerCase();
+    clock.textContent = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: zones[city] }).format(new Date()).toLowerCase();
   };
 
   async function loadWeather(c: City) {
@@ -179,7 +179,7 @@ const scenes = [
     hero.dataset.city = c;
     place.textContent = places[c];
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.to === c)));
-    hero.querySelectorAll<HTMLImageElement>('img[data-scene]').forEach((i) => i.toggleAttribute('aria-hidden', i.dataset.scene !== c));
+    hero.querySelectorAll<HTMLElement>('.scene').forEach((el) => el.toggleAttribute('aria-hidden', el.dataset.scene !== c));
     weather.textContent = cache[c] ?? '';
     tick();
     loadWeather(c);

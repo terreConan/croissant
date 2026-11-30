@@ -1,51 +1,66 @@
-/* hallmark: custom direction "studio sweep" | signature: clay objects perched on the work tiles + clay diorama hero | genre: playful-editorial | by request: Geist + Geist Mono, warm light, glass, live dot, mono metadata */
-/* critique: neutral sweep so the clay carries the colour; one radius per nesting level; one entrance moment (clay pop-in) */
-/* waive 10 (status dot): the dot marks a live clock + live weather, it is functional and the brief asks for it */
-/* waive 64 (mono labels): the brief asks for monospace metadata; mono is used only for time, weather and counters */
+/* hallmark: custom direction "warm paper + painted window" | signature: clay objects in 3D + impressionist city hero | genre: playful-editorial | by request: Raveo, warm blush palette (johnathanmo reference), Apple-style glass nav */
+/* critique: one family (Raveo), color comes from the paintings and the clay; quiet lists, one branching detail panel as the moment */
 /* waive 58 (hero head length): the hero line is the owner's own sentence, kept verbatim by request */
 
-@import '@fontsource-variable/geist';
-@import '@fontsource-variable/geist-mono';
+@font-face {
+  font-family: 'Raveo';
+  src: url('/fonts/raveo-vf.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
 
 :root {
-  /* palette: a photo studio sweep; the clay objects bring the colour */
-  --sweep: #eceae5;
-  --sweep-hi: #f6f5f2;
-  --tile: #f8f7f4;
-  --ink: #1e1d1b;
-  --ink-2: #63605a;
-  --line: #d9d6cf;
-  --pine: #2e6b4e;
-  --glass: rgb(255 255 255 / 0.56);
+  /* palette: warm paper with blush light (owner's reference); the paintings and clay carry the colour */
+  --sweep: #fcf8f5;
+  --sweep-hi: #fff1ea;
+  --tile: #ffffff;
+  --ink: #1b1918;
+  --ink-2: #6b6460;
+  --line: #ece4df;
+  --accent: #2c7a86;
+  --danger: #a8433a;
+  --glass: rgb(252 248 245 / 0.72);
   --glass-edge: rgb(255 255 255 / 0.7);
-  --glass-shadow: rgb(30 26 20 / 0.25);
-  --shade: rgb(40 34 26 / 0.08);
+  --glass-shadow: rgb(60 40 30 / 0.12);
+  --shade: rgb(60 40 30 / 0.06);
+  --shadow-rest: rgb(60 40 30 / 0.14);
+  --shadow-lift: rgb(60 40 30 / 0.22);
+  --shadow-faint: rgb(60 40 30 / 0.1);
+  --shadow-deep: rgb(40 26 18 / 0.35);
+  --shadow-tight: rgb(0 0 0 / 0.1);
+  --wash: rgb(27 25 24 / 0.05);
+  --img-edge: oklch(0 0 0 / 0.08);
+  --scrim: rgb(30 20 15 / 0.22);
+  --clay-shadow: rgb(70 48 32 / 0.2);
+  --on-image: #ffffff;
+  --on-image-2: rgb(255 255 255 / 0.86);
 
-  --sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+  --sans: 'Raveo', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --mono: var(--sans);
 
   --step-0: 1.0625rem;
   --step--1: 0.875rem;
   --step--2: 0.8125rem;
   --step-1: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
-  --step-hero: clamp(1.625rem, 1.05rem + 2.4vw, 3rem);
-  --step-section: clamp(2.75rem, 1.6rem + 5vw, 5.5rem);
+  --step-hero: clamp(1.625rem, 1.05rem + 2.3vw, 2.875rem);
+  --step-section: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
 
   --gutter: clamp(16px, 4vw, 40px);
   --max: 1200px;
-  --r-frame: 32px;
-  --r-tile: 28px;
-  --r-media: 16px;
+  --r-frame: 28px;
+  --r-tile: 24px;
+  --r-media: 14px;
 
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.102, 1.085 30.7%, 1.008 39.1%, 0.98 44%, 0.975 47.6%, 0.982 53.4%, 1.001 64.6%, 1.006 72%, 1);
 
   color-scheme: light;
+  interpolate-size: allow-keywords;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 96px; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 body {
@@ -56,42 +71,39 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-/* the sweep: lighter where the studio light falls (top-left) */
+/* blush light pooling at the edges of the page */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(120% 80% at 15% 0%, var(--sweep-hi), transparent 70%);
+  background:
+    radial-gradient(60% 50% at 100% 20%, var(--sweep-hi), transparent 70%),
+    radial-gradient(50% 45% at 0% 85%, var(--sweep-hi), transparent 70%);
   pointer-events: none;
 }
 
-::selection { background: var(--ink); color: var(--sweep-hi); }
+::selection { background: var(--ink); color: var(--sweep); }
 img, video { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-button { font: inherit; color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
 h1, h2, h3 { margin: 0; font-weight: 600; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
 
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
 
 .wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
-.mono { font-family: var(--mono); font-size: var(--step--2); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.mono { font-variant-numeric: tabular-nums; }
 .muted { color: var(--ink-2); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.glass {
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(22px) saturate(1.5);
-  backdrop-filter: blur(22px) saturate(1.5);
-  border: 1px solid var(--glass-edge);
-  box-shadow: 0 1px 0 var(--glass-edge) inset, 0 8px 32px -12px var(--glass-shadow);
-}
-
 .section-head {
   font-size: var(--step-section);
-  line-height: 0.95;
-  letter-spacing: -0.045em;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   font-weight: 600;
-  margin-block: clamp(96px, 14vw, 180px) clamp(28px, 4vw, 48px);
+  margin-block: clamp(72px, 9vw, 128px) clamp(18px, 2.5vw, 28px);
 }
+
+/* shared 3D clay canvas (src/scripts/clay3d.ts): above content, below the nav, never takes clicks */
+.clay-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
