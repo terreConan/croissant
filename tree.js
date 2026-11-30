@@ -534,166 +534,145 @@
   }
 
   // ------------------------------------------------------------ autumn
+  // a big mug of cider steaming on a bench, leaves blowing past
   function buildAutumn() {
-    const ARM_Y = 1.42, HEAD_Y = 1.76;
-    const grow = (y) => T_TREE + TREE_DUR * 0.9 * clamp(y / 2.1, 0, 1) + gauss() * 0.04;
-    const plaid = (y, a) => {
-      const line = Math.abs(((y * 16) % 1) - 0.5) < 0.12 || Math.abs((((a / TAU) * 10) % 1) - 0.5) < 0.12;
-      const t = uni(0.85, 1.05);
-      return line ? [0.15 * t, 0.12 * t, 0.1 * t] : [0.66 * t, 0.2 * t, 0.13 * t];
-    };
-    const straw = (x, y, z, n, spread) => {
+    const SEAT = 0.45, BL = 0.95, FRONT_Z = -0.42, BACK_Z = 0.46, MUG_R = 0.34, MUG_TOP = SEAT + 0.64;
+    const wood = (s, a) => { const b = 0.75 + 0.25 * Math.sin(s * 60 + a * 3); return [0.5 * b, 0.33 * b, 0.19 * b]; };
+    const grow = (y) => T_TREE + TREE_DUR * 0.85 * clamp(y / MUG_TOP, 0, 1) + gauss() * 0.04;
+    const plank = (x0, x1, y, z, w, h, n, born) => {
       for (let i = 0; i < n; i++) {
-        const d = unit(gauss() * spread[0], gauss() * spread[1] - (spread[1] > spread[0] ? 0.6 : 0), gauss() * spread[2]);
-        const l = uni(0.02, 0.1), tone = uni(0.75, 1.05);
-        add(x + d[0] * l, y + d[1] * l, z + d[2] * l, d[0], 0.6, d[2], 0.92 * tone, 0.76 * tone, 0.38 * tone, grow(y), NEEDLE);
+        const u = rnd(), face = rnd() < 0.6, b = 0.8 + 0.2 * Math.sin(u * 80) * uni(0.8, 1);
+        const x = x0 + (x1 - x0) * u, dz = (rnd() - 0.5) * w;
+        if (face) add(x, y, z + dz, 0, 1, 0, 0.55 * b, 0.36 * b, 0.2 * b, born, SOLID);
+        else add(x, y - rnd() * h, z - w / 2, 0, 0, -1, 0.45 * b, 0.3 * b, 0.17 * b, born, SOLID);
       }
     };
 
-    // post and crossbar
-    const wood = (s, a) => { const b = 0.75 + 0.25 * Math.sin(s * 60 + a * 3); return [0.42 * b, 0.29 * b, 0.17 * b]; };
-    seg([0, 0, 0], [0, HEAD_Y, 0], 0.04, 1300, wood, (s) => T_TRUNK + s * 1.2);
-    seg([-0.66, ARM_Y, 0], [0.66, ARM_Y, 0], 0.032, 900, wood, T_TRUNK + 1.2);
-
-    // legs, coat, sleeves
-    for (const side of [-1, 1]) {
-      seg([side * 0.09, 0.4, 0], [side * 0.1, 0.98, 0], 0.07, 1600, (s, a) => {
-        const t = uni(0.85, 1.05), patch = side > 0 && s > 0.35 && s < 0.55 && Math.cos(a) < -0.2;
-        return patch ? [0.62 * t, 0.5 * t, 0.3 * t] : [0.27 * t, 0.34 * t, 0.48 * t];
-      }, (s) => grow(0.4 + s * 0.58));
-      straw(side * 0.09, 0.4, 0, 260, [0.7, 1.2, 0.7]);
-      seg([side * 0.14, ARM_Y, 0], [side * 0.6, ARM_Y - 0.03, 0], 0.065, 2200, (s, a) => plaid(s * 0.5, a), (s) => grow(ARM_Y) + 0.3 * s);
-      straw(side * 0.66, ARM_Y - 0.03, 0, 220, [1.4, 0.6, 0.6]);
+    // bench
+    for (const x of [-BL + 0.1, BL - 0.1]) for (const z of [FRONT_Z + 0.04, BACK_Z]) {
+      seg([x, 0, z], [x, z > 0 ? 0.98 : SEAT, z], 0.035, 320, wood, T_TRUNK + 0.3);
     }
-    seg([0, 0.92, 0], [0, 1.5, 0], (s) => 0.19 - 0.03 * s, 6000, (s, a) => plaid(s * 0.6, a), (s) => grow(0.92 + s * 0.58));
-    blob([0, 1.5, 0], [0.18, 0.06, 0.16], 900, (n) => plaid(n[0], n[2] * 3), grow(1.5));
+    for (let k = 0; k < 7; k++) plank(-BL, BL, SEAT, FRONT_Z + 0.06 + 0.13 * k, 0.11, 0.04, 1600, T_TRUNK + 0.6 + 0.05 * k);
+    for (let k = 0; k < 2; k++) {
+      const y = 0.68 + 0.25 * k;
+      for (let i = 0; i < 1500; i++) {
+        const x = uni(-BL, BL), dy = rnd() * 0.1, b = 0.8 + 0.2 * Math.sin(x * 80);
+        add(x, y + dy, BACK_Z, 0, 0.2, -1, 0.55 * b, 0.36 * b, 0.2 * b, T_TRUNK + 0.9 + 0.15 * k, SOLID);
+      }
+    }
+
+    // mug
+    seg([0, SEAT, 0], [0, MUG_TOP, 0], MUG_R, 9000, (s) => {
+      const t = uni(0.92, 1.02);
+      return s > 0.5 && s < 0.66 ? [0.9 * t, 0.45 * t, 0.16 * t] : [0.95 * t, 0.91 * t, 0.84 * t];
+    }, (s) => grow(SEAT + s * 0.64));
+    seg([0, MUG_TOP - 0.08, 0], [0, MUG_TOP, 0], MUG_R - 0.03, 900, [0.8, 0.76, 0.7], grow(MUG_TOP));
+    for (let i = 0; i < 2200; i++) {
+      const rr = (MUG_R - 0.03) * Math.sqrt(rnd()), a = rnd() * TAU, t = uni(0.85, 1.05);
+      add(rr * Math.cos(a), MUG_TOP - 0.06, rr * Math.sin(a), 0, 1, 0, 0.78 * t, 0.42 * t, 0.12 * t, grow(MUG_TOP), SOLID);
+    }
     for (let i = 0; i < 9000; i++) {
-      const y = uni(0.95, 1.5), rr = 0.15 * Math.sqrt(rnd()), a = rnd() * TAU;
+      const y = uni(SEAT, MUG_TOP - 0.07), rr = (MUG_R - 0.05) * Math.sqrt(rnd()), a = rnd() * TAU;
       add(rr * Math.cos(a), y, rr * Math.sin(a), 0, 1, 0, 0, 0, 0, grow(y), OCC);
     }
-
-    // pumpkin head and hat
-    const headR = [0.2, 0.165, 0.2];
-    const ribbed = (n, base) => { const t = 0.7 + 0.3 * Math.abs(Math.cos(4 * Math.atan2(n[2], n[0]))); return base.map((c) => c * t); };
-    blob([0, HEAD_Y, 0], headR, 2600, (n) => ribbed(n, [0.95, 0.5, 0.12]), grow(HEAD_Y));
-    const hatY = HEAD_Y + 0.12, felt = [0.33, 0.24, 0.15];
-    for (let i = 0; i < 1600; i++) {
-      const rr = 0.3 * Math.sqrt(uni(0.05, 1)), a = rnd() * TAU;
-      add(rr * Math.cos(a), hatY, rr * Math.sin(a), 0, 1, 0, felt[0], felt[1], felt[2], grow(hatY), SOLID);
+    let prev = null;
+    for (let i = 0; i <= 12; i++) {
+      const u = -1.35 + (2.7 * i) / 12, p = [MUG_R + 0.03 + 0.14 * Math.cos(u), SEAT + 0.32 + 0.15 * Math.sin(u), 0];
+      if (prev) seg(prev, p, 0.045, 120, [0.95, 0.91, 0.84], grow(p[1]));
+      prev = p;
     }
-    seg([0, hatY, 0], [0, hatY + 0.22, 0], (s) => 0.145 - 0.03 * s, 1500, (s) => (s < 0.25 ? [0.62, 0.2, 0.12] : felt), grow(hatY + 0.1));
-    blob([0, hatY + 0.22, 0], [0.115, 0.02, 0.115], 300, felt, grow(hatY + 0.2));
 
-    // jack-o'-lantern face, lit at the end
-    if (starEl) link(starEl, 'star', [1.0, 0.75, 0.3], [0, HEAD_Y, 0], null, T_STAR);
-    const carved = (x, y) => {
-      const eye = (cx) => y > 0.15 && y < 0.42 && Math.abs(x - cx) < 0.12 * (0.42 - y) / 0.27;
-      const mouth = y > -0.5 && y < -0.24 && Math.abs(x) < 0.45 && !(y > -0.3 && Math.abs(((x + 0.55) / 0.22) % 1 - 0.5) < 0.22);
-      return eye(-0.34) || eye(0.34) || mouth;
-    };
-    for (const d of fib(5200)) {
-      if (d[2] > -0.45 || !carved(d[0], d[1])) continue;
-      add(d[0] * headR[0] * 1.01, HEAD_Y + d[1] * headR[1] * 1.01, d[2] * headR[2] * 1.01, d[0], d[1], d[2], 1, 0.86, 0.38, T_STAR, STAR);
-    }
-    curObj = 0;
-
-    // crows, scattered: a few perched, the rest on the ground
-    const hatTop = HEAD_Y + 0.12;
-    const SPOTS = [
-      [-0.5, ARM_Y + 0.12, 0.02, 0.5], [0.22, hatTop + 0.08, 0.04, -0.9], [0.42, ARM_Y + 0.12, -0.02, 2.6],
-      [0.31, 0.07, 0.39, 0.3], [-0.45, 0.07, 0.21, -1.2], [-0.2, 0.07, -0.46, 2.0],
-      [0.39, 0.07, -0.32, -2.4], [0.05, 0.07, 0.55, 3.0], [-0.5, 0.07, -0.15, 1.1],
-    ];
-    const ink = [0.24, 0.24, 0.3], beak = [0.55, 0.48, 0.3];
-    linked('ornament-red').map((el) => ({ el, type: 'ornament-red', birth: birthOf(el) })).forEach((orn, k) => {
-      const [x, y, z, yaw] = SPOTS[k] || [0.55 * Math.cos(k * 2.39996), 0.07, 0.55 * Math.sin(k * 2.39996), k];
-      const f = [-Math.sin(yaw), 0, -Math.cos(yaw)], at = (ahead, up) => [x + f[0] * ahead, y + up, z + f[2] * ahead];
-      const head = at(0.085, 0.06);
-      link(orn.el, orn.type, [0.95, 0.62, 0.3], [x, y, z], Math.atan2(z, x), orn.birth);
-      seg(at(-0.09, 0.01), at(0.07, 0), (s) => 0.07 * Math.sin(Math.PI * (0.12 + 0.8 * s)), 900, ink, orn.birth);
-      blob(head, [0.045, 0.045, 0.045], 260, ink, orn.birth);
-      seg([head[0] + f[0] * 0.04, head[1], head[2] + f[2] * 0.04], [head[0] + f[0] * 0.095, head[1] - 0.01, head[2] + f[2] * 0.095], 0.012, 40, beak, orn.birth);
-      seg(at(-0.08, 0), at(-0.19, -0.05), (s) => 0.02 + 0.012 * s, 140, ink.map((c) => c * 0.8), orn.birth);
-      curObj = 0;
-    });
-
-    // maple leaves pinned to the coat for the wins
-    const MAPLE = [[1, 0.62, 0.15], [1, 0.82, 0.28], [1, 0.45, 0.14]];
-    linked('ornament-gold').forEach((el, k) => {
-      const phi = -Math.PI / 2 + (k - 1) * 0.55, ly = 1.32 - 0.16 * k, rc = 0.19 - 0.03 * ((ly - 0.92) / 0.58) + 0.012;
-      const ox = Math.cos(phi), oz = Math.sin(phi), tx = -oz, tz = ox, t0 = birthOf(el), col = MAPLE[k % MAPLE.length];
-      link(el, 'ornament-gold', col, [rc * ox, ly, rc * oz], phi, t0);
-      for (let i = 0; i < 1500; i++) {
-        const th = rnd() * TAU, rr = Math.sqrt(rnd()) * 0.12 * (0.55 + 0.45 * Math.abs(Math.cos(2.5 * th)));
-        const u = rr * Math.cos(th + 0.3), v = rr * Math.sin(th + 0.3), vein = Math.abs(Math.sin(2.5 * th)) < 0.08 ? 0.7 : 1;
-        add(rc * ox + tx * u, ly + v, rc * oz + tz * u, ox, 0.1, oz, col[0] * vein, col[1] * vein, col[2] * vein, t0, SOLID);
+    // steam
+    const steamFrom = T_TREE + TREE_DUR * 0.9;
+    for (let w = 0; w < 3; w++) {
+      const ph = w * 2.1, x0 = (w - 1) * 0.16;
+      for (let i = 0; i < 180; i++) {
+        const v = rnd(), y = MUG_TOP + 0.08 + v * 0.85, sway = 0.12 * (0.3 + v) * Math.sin(v * 7 + ph);
+        const fadeOut = 0.5 + 0.4 * (1 - v), r = 0.012 + 0.02 * v;
+        add(x0 + sway + gauss() * r, y, gauss() * r, 0, 1, 0,
+          0.95 * fadeOut, 0.9 * fadeOut, 0.84 * fadeOut, steamFrom + v * 0.8, RAY);
       }
-      curObj = 0;
-    });
-
-    // string lights on a short fence behind
-    const FENCE = 5, FR = 1.32, posts = [];
-    for (let i = 0; i < FENCE; i++) {
-      const a = Math.PI * (0.18 + (0.64 * i) / (FENCE - 1)), p = [FR * Math.cos(a), 0, FR * Math.sin(a)];
-      posts.push(p);
-      seg(p, [p[0], 0.5, p[2]], 0.026, 260, wood, T_TRUNK + 0.6);
-      if (i) seg([posts[i - 1][0], 0.4, posts[i - 1][2]], [p[0], 0.4, p[2]], 0.016, 260, wood, T_TRUNK + 0.7);
     }
-    // an owl on a fence post for school
+
+    // cinnamon sticks for school
     linked('ornament-blue').forEach((el, k) => {
-      const p = posts[(1 + k * 2) % FENCE], t0 = birthOf(el), yaw = Math.atan2(-p[2], -p[0]);
-      const f = [Math.cos(yaw), Math.sin(yaw)], side = [-f[1], f[0]], by = 0.6;
-      const feather = [0.5, 0.4, 0.3], pale = [0.85, 0.78, 0.62];
-      link(el, 'ornament-blue', [0.95, 0.85, 0.5], [p[0], by + 0.08, p[2]], Math.atan2(p[2], p[0]), t0);
-      blob([p[0], by, p[2]], [0.075, 0.095, 0.075], 900, (n) => (n[0] * f[0] + n[2] * f[1] > 0.5 ? pale : feather), t0);
-      blob([p[0], by + 0.13, p[2]], [0.065, 0.06, 0.065], 600, feather, t0);
-      for (const sd of [-1, 1]) {
-        const ex = p[0] + f[0] * 0.05 + side[0] * sd * 0.028, ez = p[2] + f[1] * 0.05 + side[1] * sd * 0.028;
-        blob([ex, by + 0.135, ez], [0.022, 0.022, 0.022], 90, [1, 0.85, 0.3], t0, STAR);
-        seg([p[0] + side[0] * sd * 0.04, by + 0.17, p[2] + side[1] * sd * 0.04], [p[0] + side[0] * sd * 0.055, by + 0.22, p[2] + side[1] * sd * 0.055], 0.012, 40, feather, t0);
-      }
+      const a = 0.6 + k * 1.4, t0 = birthOf(el), bx = 0.18 * Math.cos(a), bz = 0.18 * Math.sin(a);
+      const top = [bx + 0.16 * Math.cos(a), MUG_TOP + 0.32, bz + 0.16 * Math.sin(a)];
+      link(el, 'ornament-blue', [0.95, 0.6, 0.32], top, a, t0);
+      seg([bx, MUG_TOP - 0.25, bz], top, 0.032, 700, (s, ang) => {
+        const t = 0.8 + 0.2 * Math.abs(Math.sin(ang * 2));
+        return [0.55 * t, 0.3 * t, 0.15 * t];
+      }, t0);
       curObj = 0;
     });
-    for (let i = 1, n = 0; i < FENCE; i++) {
-      const p = posts[i - 1], q = posts[i];
-      for (let j = 0; j < 7; j++, n++) {
-        const u = (j + 0.5) / 7;
-        bulb(p[0] + (q[0] - p[0]) * u, 0.5 - 0.09 * Math.sin(Math.PI * u), p[2] + (q[2] - p[2]) * u,
-          T_GARLAND + GARLAND_DUR * (n / 28), n % 2 ? CANDLE : 5);
+
+    // maple leaves blowing past for work
+    const MAPLE = [[0.92, 0.3, 0.12], [1, 0.58, 0.15], [0.98, 0.78, 0.25], [0.8, 0.22, 0.1]];
+    const mapleLeaf = (c, nrm, size, col, born) => {
+      const ref = Math.abs(nrm[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+      const u = unit(nrm[1] * ref[2] - nrm[2] * ref[1], nrm[2] * ref[0] - nrm[0] * ref[2], nrm[0] * ref[1] - nrm[1] * ref[0]);
+      const v = [nrm[1] * u[2] - nrm[2] * u[1], nrm[2] * u[0] - nrm[0] * u[2], nrm[0] * u[1] - nrm[1] * u[0]];
+      for (let i = 0; i < Math.round(90000 * size * size); i++) {
+        const th = rnd() * TAU, rr = Math.sqrt(rnd()) * size * (0.5 + 0.5 * Math.abs(Math.cos(2.5 * th)));
+        const a = rr * Math.cos(th + Math.PI / 2), b = rr * Math.sin(th + Math.PI / 2);
+        const vein = Math.abs(Math.sin(2.5 * th)) < 0.07 ? 0.7 : 1, side = i % 2 ? 1 : -1;
+        add(c[0] + u[0] * a + v[0] * b, c[1] + u[1] * a + v[1] * b, c[2] + u[2] * a + v[2] * b,
+          nrm[0] * side, nrm[1] * side, nrm[2] * side, col[0] * vein, col[1] * vein, col[2] * vein, born, SOLID);
       }
+    };
+    linked('ornament-red').forEach((el, k, all) => {
+      const a = 3.5 + k * 2.39996, r = 0.95 + 0.12 * (k % 2), y = 0.95 + (0.9 * k) / Math.max(1, all.length - 1);
+      const c = [r * Math.cos(a), y, r * Math.sin(a)], t0 = birthOf(el);
+      const col = MAPLE[k % MAPLE.length];
+      link(el, 'ornament-red', col, c, a, t0);
+      mapleLeaf(c, unit(Math.cos(a + 1.2), 0.5 + 0.3 * Math.sin(k), Math.sin(a + 1.2)), 0.13, col, t0);
+      curObj = 0;
+    });
+
+    // apples on the bench for the wins
+    const APPLES = [[0.86, 0.14, 0.12], [0.95, 0.75, 0.25], [0.6, 0.78, 0.25]];
+    linked('ornament-gold').forEach((el, k) => {
+      const x = -0.56 - 0.15 * k, z = -0.08 + 0.1 * (k % 2), r = 0.075, t0 = birthOf(el), col = APPLES[k % APPLES.length];
+      link(el, 'ornament-gold', col, [x, SEAT + r, z], Math.atan2(z, x), t0);
+      blob([x, SEAT + r, z], [r, r * 0.92, r], 700, (n) => (n[1] > 0.85 ? col.map((c) => c * 0.6) : col), t0);
+      seg([x, SEAT + 2 * r - 0.01, z], [x + 0.012, SEAT + 2 * r + 0.035, z], 0.008, 30, [0.35, 0.25, 0.12], t0);
+      curObj = 0;
+    });
+
+    // polaroids leaning on the bench back
+    const snaps = linked('polaroid');
+    if (snaps.length) fanCards(snaps, 0.68, SEAT + 0.2, BACK_Z - 0.12, -Math.PI / 2);
+
+    // string lights along the bench back
+    for (let i = 0; i < 30; i++) {
+      const u = i / 29, x = -BL + 2 * BL * u;
+      bulb(x, 1.02 - 0.07 * Math.abs(Math.sin(u * Math.PI * 3)), BACK_Z - 0.02, T_GARLAND + GARLAND_DUR * u, i % 2 ? CANDLE : 5);
     }
 
     // pumpkins
-    const patch = linked('present');
-    patch.forEach((el, gi) => {
-      const a = 3.9 + (gi * TAU) / patch.length + uni(-0.15, 0.15), dist = 0.98 + uni(-0.04, 0.06);
-      const r = 0.27 - 0.04 * (gi % 3), px = dist * Math.cos(a), pz = dist * Math.sin(a), t0 = birthOf(el);
-      const col = gi % 3 === 2 ? [0.95, 0.8, 0.55] : [0.95, 0.48, 0.1];
-      link(el, 'present', col, [px, r * 0.75, pz], a, t0);
-      blob([px, r * 0.75, pz], [r, r * 0.75, r], 3200, (n) => ribbed(n, col), (n) => t0 + 0.35 * ((n[1] + 1) / 2));
+    const SPOTS = [[-0.55, -0.82], [0.45, -0.88], [1.25, 0.05], [-1.25, 0.3], [0.05, 0.95]];
+    linked('present').forEach((el, gi) => {
+      const [px, pz] = SPOTS[gi % SPOTS.length], r = 0.24 - 0.04 * (gi % 3), t0 = birthOf(el);
+      const col = gi % 3 === 2 ? [0.95, 0.8, 0.55] : [0.95, 0.5, 0.12];
+      const ribbed = (n) => { const t = 0.7 + 0.3 * Math.abs(Math.cos(4 * Math.atan2(n[2], n[0]))); return col.map((c) => c * t); };
+      link(el, 'present', col, [px, r * 0.75, pz], Math.atan2(pz, px), t0);
+      blob([px, r * 0.75, pz], [r, r * 0.75, r], 3000, ribbed, (n) => t0 + 0.35 * ((n[1] + 1) / 2));
       seg([px, r * 1.45, pz], [px + 0.03, r * 1.45 + 0.09, pz], 0.022, 80, [0.32, 0.4, 0.18], t0 + 0.35);
       curObj = 0;
     });
 
-    // hay bale with the polaroids
-    const snaps = linked('polaroid');
-    if (snaps.length) {
-      const ba = 3.9 + TAU / (2 * Math.max(1, patch.length)), bd = 0.82, bx = bd * Math.cos(ba), bz = bd * Math.sin(ba);
-      const W2 = 0.3, D2 = 0.18, BH = 0.26, ca = Math.cos(ba), sa = Math.sin(ba);
-      const hay = (u, v) => {
-        const twine = Math.abs(u - 0.3) < 0.03 || Math.abs(u - 0.7) < 0.03, t = uni(0.7, 1.05);
-        return twine ? [0.45 * t, 0.32 * t, 0.18 * t] : [0.86 * t, 0.7 * t, 0.36 * t];
-      };
-      const put = (lx, ly, lz, nx, ny, nz, col) => add(bx + lx * -sa + lz * ca, ly, bz + lx * ca + lz * sa,
-        nx * -sa + nz * ca, ny, nx * ca + nz * sa, col[0], col[1], col[2], T_TRUNK + 0.5 + (ly / BH) * 0.5, NEEDLE);
-      for (let i = 0; i < 5200; i++) {
-        const u = rnd(), v = rnd(), face = i % 5;
-        if (face === 0) put((u - 0.5) * 2 * W2, BH, (v - 0.5) * 2 * D2, 0, 1, 0, hay(u, v));
-        else if (face < 3) put((u - 0.5) * 2 * W2, v * BH, face === 1 ? -D2 : D2, 0, 0, face === 1 ? -1 : 1, hay(u, v));
-        else put(face === 3 ? -W2 : W2, v * BH, (u - 0.5) * 2 * D2, face === 3 ? -1 : 1, 0, 0, hay(0.5, v));
-      }
-      fanCards(snaps, bx, BH + 0.1, bz, ba);
+    // a heart in the steam, facing the viewer
+    const heartAt = [0, MUG_TOP + 1.18, 0];
+    if (starEl) {
+      link(starEl, 'star', [1, 0.6, 0.62], heartAt, null, T_STAR);
+      objects[objects.length - 1].fixed = true;
     }
+    for (let i = 0; i < 2600; i++) {
+      const x = uni(-1.2, 1.2), y = uni(-1.1, 1.3);
+      if (Math.pow(x * x + y * y - 1, 3) - x * x * y * y * y > 0) continue;
+      add(heartAt[0] + x * 0.13, heartAt[1] + y * 0.13, heartAt[2], 0, 0, -1, 1, 0.62, 0.62, T_STAR, SUN);
+    }
+    curObj = 0;
   }
 
   const make = (builder) => {
@@ -715,7 +694,7 @@
     summer: { every: 3, speed: 0.35, up: true, sway: 0.006, cols: ['255,232,170'], dens: 1.35, ground: [246, 214, 150] },
     autumn: { every: 2, speed: 0.5, up: false, sway: 0.04, cols: ['236,120,48', '214,64,40', '240,180,60'], dens: 1.3, ground: [196, 158, 96], fleck: [222, 96, 44] },
   };
-  const THEME_COLOR = { spring: '#1f3326', summer: '#2b3dc3', autumn: '#2e1a2b', winter: '#2a1b12' };
+  const THEME_COLOR = { spring: '#1f3326', summer: '#1a3693', autumn: '#3b2811', winter: '#000000' };
 
   const sceneFor = (name) => scenes[name] || (scenes[name] = paint(make(builders[name])));
   function paint(scene) {

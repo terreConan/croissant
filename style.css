@@ -1,12 +1,12 @@
 :root {
-  --bg: #2a1b12;
-  --text: #cfc7ba;
-  --dim: #9a8e7f;
-  --strong: #f4eee3;
+  --bg: #000000;
+  --text: #d6cabb;
+  --dim: #9c8b78;
+  --strong: #f8efe3;
   --font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, "Segoe UI", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --tip: #3a281c;
-  --veil: rgba(30, 19, 12, 0.82);
+  --tip: #1f1a16;
+  --veil: rgba(0, 0, 0, 0.85);
   --band: 46vh;
   --band-compact: 28vh;
   --column: min(480px, 42vw);
@@ -23,21 +23,21 @@
 }
 /* autumn */
 :root[data-theme="autumn"] {
-  --bg: #2e1a2b;
-  --text: #e0cfd8;
-  --dim: #ad93a3;
-  --strong: #f8eef2;
-  --tip: #42263d;
-  --veil: rgba(32, 17, 29, 0.82);
+  --bg: #3b2811;
+  --text: #ecdcc4;
+  --dim: #b89d7a;
+  --strong: #fbf2e4;
+  --tip: #4f3618;
+  --veil: rgba(40, 26, 10, 0.84);
 }
 /* summer */
 :root[data-theme="summer"] {
-  --bg: #2b3dc3;
-  --text: #e3e7ff;
-  --dim: #b8c0f5;
+  --bg: #1a3693;
+  --text: #e1e8ff;
+  --dim: #a9b8ef;
   --strong: #ffffff;
-  --tip: #1f2c98;
-  --veil: rgba(22, 32, 120, 0.8);
+  --tip: #14287a;
+  --veil: rgba(14, 30, 90, 0.82);
 }
 @supports (height: 1svh) { :root { --band: 46svh; --band-compact: 28svh; } }
 
