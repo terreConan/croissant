@@ -12,6 +12,24 @@
   --column: min(480px, 42vw);
   --gutter: clamp(24px, 6vw, 110px);
 }
+/* spring */
+:root[data-theme="spring"] {
+  --bg: #1f3326;
+  --text: #d6e2d5;
+  --dim: #9fb39f;
+  --strong: #f3f8f1;
+  --tip: #2b4433;
+  --veil: rgba(18, 32, 23, 0.82);
+}
+/* autumn */
+:root[data-theme="autumn"] {
+  --bg: #2e1a2b;
+  --text: #e0cfd8;
+  --dim: #ad93a3;
+  --strong: #f8eef2;
+  --tip: #42263d;
+  --veil: rgba(32, 17, 29, 0.82);
+}
 /* summer */
 :root[data-theme="summer"] {
   --bg: #2b3dc3;
@@ -39,7 +57,7 @@ html, body {
 :focus-visible { outline: 1px solid var(--strong); outline-offset: 4px; }
 
 /* without the script there is no tree to decorate */
-html:not(.js) .stage, html:not(.js) .season, html:not(.js) .hint { display: none; }
+html:not(.js) .stage, html:not(.js) .seasons, html:not(.js) .hint { display: none; }
 
 /* ------------------------------------------------------------ tree */
 .stage {
@@ -85,31 +103,29 @@ html:not(.js) .stage, html:not(.js) .season, html:not(.js) .hint { display: none
 }
 .tip.on { opacity: 1; }
 
-.season {
+.seasons {
   position: fixed;
-  left: 26px;
-  top: 18px;
+  left: 18px;
+  top: 14px;
   z-index: 3;
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 0;
+  gap: 2px;
+}
+.seasons button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
   border: 0;
   background: none;
-  color: var(--text);
-  font: 16px var(--font);
+  color: var(--strong);
+  opacity: 0.45;
   cursor: pointer;
+  transition: opacity 0.2s ease;
 }
-.season:hover, .season:focus-visible { color: var(--strong); }
-.season-dot {
-  width: 22px;
-  height: 22px;
-  border: 2px solid currentColor;
-  border-radius: 50%;
-  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
-  transition: transform 0.4s ease;
-}
-:root[data-theme="summer"] .season-dot { transform: rotate(180deg); }
+.seasons svg { width: 18px; height: 18px; }
+.seasons button:hover, .seasons button:focus-visible, .seasons button[aria-pressed="true"] { opacity: 1; }
 
 /* --------------------------------------------------------- content */
 .nav {
@@ -222,9 +238,10 @@ video.shot { width: 100%; aspect-ratio: 16 / 9; background: #000; }
 
 .detail a { color: inherit; text-underline-offset: 3px; }
 .detail a:hover, .detail a:focus-visible { color: var(--strong); }
-.links { display: flex; flex-wrap: wrap; gap: 2px 16px; }
-.links a { color: var(--strong); text-underline-offset: 3px; text-decoration-color: var(--dim); }
-.links a:hover, .links a:focus-visible { text-decoration-color: currentColor; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.links a { display: grid; place-items: center; color: var(--text); transition: color 0.2s ease; }
+.links a:hover, .links a:focus-visible { color: var(--strong); }
+.links svg { width: 24px; height: 24px; }
 
 .photo { cursor: zoom-in; }
 .photo + .photo { margin-top: 6px; }
@@ -296,7 +313,7 @@ video.shot { width: 100%; aspect-ratio: 16 / 9; background: #000; }
     background: none;
   }
   .foot { left: 24px; }
-  .season { left: 14px; top: 8px; font-size: 15px; }
+  .seasons { left: 8px; top: 4px; }
   .content {
     width: auto;
     margin: 0;
@@ -311,5 +328,5 @@ video.shot { width: 100%; aspect-ratio: 16 / 9; background: #000; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .card h3, .shot img, .lightbox, .lightbox img, .season-dot, .stage { transition: none; }
+  .card h3, .shot img, .lightbox, .lightbox img, .seasons button, .stage { transition: none; }
 }

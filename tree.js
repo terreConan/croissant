@@ -36,7 +36,8 @@
     ['o', '0', '@', '@'],
     ['.', '\'', '*', '+'],
   ];
-  const BULBS = [[1, 0.27, 0.2], [1, 0.68, 0.2], [0.35, 0.9, 0.42], [0.32, 0.55, 1], [1, 0.45, 0.72], [1, 0.94, 0.8]];
+  const BULBS = [[1, 0.27, 0.2], [1, 0.68, 0.2], [0.35, 0.9, 0.42], [0.32, 0.55, 1], [1, 0.45, 0.72], [1, 0.94, 0.8], [0.78, 1, 0.42]];
+  const STRAND = 6, FIREFLY = 6, CANDLE = 1;
   const FLASH = 0.38;
   const GROW = 0.6;
   const BIAS = [0, 0, 0.02, 0.07, 0.1, 0.12, 0.1, 0.1];
@@ -147,6 +148,47 @@
     photoJobs.push(job);
     curObj = 0;
   };
+  const val = (v, ...args) => (typeof v === 'function' ? v(...args) : v);
+  // a cylinder from p to q; col and birth may be functions of (s along, angle)
+  const seg = (p, q, r, n, col, birth, kind = SOLID) => {
+    const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], ax = unit(...d);
+    const ref = Math.abs(ax[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    const u = unit(ax[1] * ref[2] - ax[2] * ref[1], ax[2] * ref[0] - ax[0] * ref[2], ax[0] * ref[1] - ax[1] * ref[0]);
+    const v = [ax[1] * u[2] - ax[2] * u[1], ax[2] * u[0] - ax[0] * u[2], ax[0] * u[1] - ax[1] * u[0]];
+    for (let i = 0; i < n; i++) {
+      const s = rnd(), a = rnd() * TAU, c = Math.cos(a), sn = Math.sin(a), rr = val(r, s);
+      const nx = u[0] * c + v[0] * sn, ny = u[1] * c + v[1] * sn, nz = u[2] * c + v[2] * sn;
+      const k = val(col, s, a);
+      add(p[0] + d[0] * s + nx * rr, p[1] + d[1] * s + ny * rr, p[2] + d[2] * s + nz * rr, nx, ny, nz, k[0], k[1], k[2], val(birth, s, a), kind);
+    }
+  };
+  // an ellipsoid shell; col and birth may be functions of the unit direction
+  const blob = (c, r, n, col, birth, kind = SOLID) => {
+    for (const d of fib(n)) {
+      const k = val(col, d);
+      add(c[0] + d[0] * r[0], c[1] + d[1] * r[1], c[2] + d[2] * r[2], d[0], d[1], d[2], k[0], k[1], k[2], val(birth, d), kind);
+    }
+  };
+  const fanCards = (snaps, bx, by, bz, ba) => snaps.forEach((el, i) => {
+    const fan = i - (snaps.length - 1) / 2;
+    // splayed like a hand of cards: bottoms together, tops apart, the middle one in front
+    const cx = bx - Math.sin(ba) * fan * 0.2 - Math.cos(ba) * Math.abs(fan) * 0.08;
+    const cz = bz + Math.cos(ba) * fan * 0.2 - Math.sin(ba) * Math.abs(fan) * 0.08;
+    card(el, cx, by - 0.03 * Math.abs(fan), cz, ba + fan * 0.25, 0.2, -fan * 0.45, ba);
+  });
+  const basket = (ba, bd) => {
+    const snaps = linked('polaroid');
+    if (!snaps.length) return;
+    const BH = 0.2, bx = bd * Math.cos(ba), bz = bd * Math.sin(ba);
+    for (let i = 0; i < 6200; i++) {
+      const v = rnd(), a = rnd() * TAU, rr = 0.2 + 0.08 * v;
+      const weave = (Math.floor(v * 6) + Math.floor((a / TAU) * 30)) % 2 ? 1 : 0.7;
+      const lip = v > 0.93 ? 1.25 : 1;
+      add(bx + rr * Math.cos(a), v * BH, bz + rr * Math.sin(a), Math.cos(a), 0.25, Math.sin(a),
+        0.62 * weave * lip, 0.44 * weave * lip, 0.24 * weave * lip, T_TRUNK + 0.5 + v * 0.5, SOLID);
+    }
+    fanCards(snaps, bx, BH + 0.1, bz, ba);
+  };
 
   // ------------------------------------------------------------ winter
   function buildWinter() {
@@ -200,7 +242,7 @@
         const ag = dir * TAU * 2.7 * u + strand * 2.1;
         const sag = -0.05 * Math.abs(Math.sin(ag * 2.5));
         bulb(0.96 * L * Math.cos(ag), Y0 + h * (Y1 - Y0) - 0.17 * L + sag, 0.96 * L * Math.sin(ag),
-          T_GARLAND + GARLAND_DUR * (0.5 * strand + 0.5 * u), (i + strand * 3) % BULBS.length);
+          T_GARLAND + GARLAND_DUR * (0.5 * strand + 0.5 * u), (i + strand * 3) % STRAND);
       }
     }
     for (let i = 0; i < 20; i++) {
@@ -332,13 +374,13 @@
     // lights
     for (let i = 0; i < 56; i++) {
       const a = (i / 56) * TAU;
-      bulb(RIM_R * Math.cos(a), dome(1, a) - 0.035, RIM_R * Math.sin(a), T_GARLAND + GARLAND_DUR * 0.6 * (i / 56), i % BULBS.length);
+      bulb(RIM_R * Math.cos(a), dome(1, a) - 0.035, RIM_R * Math.sin(a), T_GARLAND + GARLAND_DUR * 0.6 * (i / 56), i % STRAND);
     }
     for (let rib = 0; rib < PANELS; rib++) {
       for (let j = 1; j <= 4; j++) {
         const a = (rib * TAU) / PANELS, u = j / 5;
         bulb(RIM_R * u * Math.cos(a), dome(u, a) + 0.03, RIM_R * u * Math.sin(a),
-          T_GARLAND + GARLAND_DUR * (0.4 + 0.6 * rnd()), (rib + j) % BULBS.length);
+          T_GARLAND + GARLAND_DUR * (0.4 + 0.6 * rnd()), (rib + j) % STRAND);
       }
     }
 
@@ -379,24 +421,7 @@
     });
 
     // basket
-    const snaps = linked('polaroid');
-    if (snaps.length) {
-      const ba = 3.9 + TAU / (2 * Math.max(1, balls.length)), bd = 0.8, BH = 0.2;
-      const bx = bd * Math.cos(ba), bz = bd * Math.sin(ba);
-      for (let i = 0; i < 6200; i++) {
-        const v = rnd(), a = rnd() * TAU, rr = 0.2 + 0.08 * v;
-        const weave = (Math.floor(v * 6) + Math.floor((a / TAU) * 30)) % 2 ? 1 : 0.7;
-        const lip = v > 0.93 ? 1.25 : 1;
-        add(bx + rr * Math.cos(a), v * BH, bz + rr * Math.sin(a), Math.cos(a), 0.25, Math.sin(a),
-          0.62 * weave * lip, 0.44 * weave * lip, 0.24 * weave * lip, T_TRUNK + 0.5 + v * 0.5, SOLID);
-      }
-      snaps.forEach((el, i) => {
-        const fan = i - (snaps.length - 1) / 2;
-        const cx = bx - Math.sin(ba) * fan * 0.13 - Math.cos(ba) * Math.abs(fan) * 0.03;
-        const cz = bz + Math.cos(ba) * fan * 0.13 - Math.sin(ba) * Math.abs(fan) * 0.03;
-        card(el, cx, BH + 0.1 + 0.02 * (i % 2), cz, ba + fan * 0.4, 0.2, fan * 0.12 + (i % 2 ? -0.06 : 0.06), ba);
-      });
-    }
+    basket(3.9 + TAU / (2 * Math.max(1, balls.length)), 0.8);
 
     // sun
     const sunAt = [-1.02, 2.42, 0], core = 0.15;
@@ -418,6 +443,259 @@
     curObj = 0;
   }
 
+  // ------------------------------------------------------------ spring
+  function buildSpring() {
+    const C = [0, 1.66, 0], RX = 1.0, RY = 0.62;
+    const lumps = Array.from({ length: 12 }, () => unit(gauss(), gauss() * 0.6 + 0.25, gauss()));
+    const shell = (d) => 0.84 + 0.2 * Math.max(...lumps.map((L) => Math.pow(Math.max(0, d[0] * L[0] + d[1] * L[1] + d[2] * L[2]), 8)));
+    const at = (d, k) => [C[0] + d[0] * RX * k, C[1] + d[1] * RY * k, C[2] + d[2] * RX * k];
+    const bloomAt = (y) => T_TREE + 0.5 + (TREE_DUR - 0.5) * clamp((y - 1.0) / (C[1] + RY - 1.0), 0, 1);
+    const dir = () => unit(gauss(), gauss(), gauss());
+    const bark = (s, a) => { const b = 0.75 + 0.25 * Math.sin(s * 70 + a * 3); return [0.3 * b, 0.19 * b, 0.13 * b]; };
+
+    // trunk and limbs
+    seg([0, 0, 0], [0.04, 1.1, 0], (s) => 0.095 - 0.03 * s, 1800, bark, (s) => T_TRUNK + s * 0.9);
+    for (let i = 0; i < 6; i++) {
+      const a = i * 2.39996 + 0.3, from = [0.03, 0.85 + 0.05 * i, 0];
+      const d = unit(Math.cos(a), 0.9, Math.sin(a)), to = at(d, shell(d) * 0.75);
+      seg(from, to, (s) => 0.045 - 0.02 * s, 700, bark, (s) => T_TREE + 0.5 * s);
+    }
+
+    // blossom
+    for (let i = 0; i < 30000; i++) {
+      const d = dir(), s = Math.pow(rnd(), 0.35), p = at(d, shell(d) * s);
+      const nrm = unit(d[0] + gauss() * 0.35, d[1] + 0.3 + gauss() * 0.35, d[2] + gauss() * 0.35);
+      const ao = (0.45 + 0.55 * Math.pow(s, 1.5)) * uni(0.85, 1.05), pick = rnd();
+      const col = pick < 0.08 ? [1, 0.93, 0.95] : pick < 0.35 ? [0.86, 0.3, 0.52] : [1, 0.56, 0.72];
+      add(p[0], p[1], p[2], nrm[0], nrm[1], nrm[2], col[0] * ao, col[1] * ao, col[2] * ao, bloomAt(p[1]) + gauss() * 0.06, NEEDLE);
+    }
+    for (let i = 0; i < 12000; i++) {
+      const d = dir(), p = at(d, shell(d) * uni(0.45, 0.78));
+      add(p[0], p[1], p[2], 0, 1, 0, 0, 0, 0, bloomAt(p[1]), OCC);
+    }
+
+    // fireflies
+    for (let i = 0; i < 44; i++) {
+      const d = dir(), p = i < 30 ? at(d, shell(d) * uni(1.04, 1.25)) : [uni(-1.2, 1.2), uni(0.25, 1.05), uni(-1.2, 1.2)];
+      bulb(p[0], p[1], p[2], T_GARLAND + rnd() * GARLAND_DUR, FIREFLY);
+    }
+
+    // tanzaku: paper wish strips tied to the branches
+    const PAPER = [[1, 0.62, 0.7], [0.98, 0.88, 0.5], [0.62, 0.8, 1], [0.7, 0.92, 0.7], [0.98, 0.95, 0.9]];
+    const orns = ornaments();
+    orns.forEach((orn, k) => {
+      const a = k * 2.39996 + 0.4, d = unit(Math.cos(a), -0.15 - 0.45 * ((k + 0.5) / orns.length), Math.sin(a));
+      const top = at(d, shell(d) * 0.98), paper = PAPER[k % PAPER.length];
+      const SW = 0.085, SH = 0.3, y0 = top[1] - 0.06, yaw = a + uni(-0.5, 0.5);
+      const tx = -Math.sin(yaw), tz = Math.cos(yaw), lean = uni(-0.04, 0.04);
+      link(orn.el, orn.type, paper, [top[0], y0 - SH / 2, top[2]], a, orn.birth);
+      seg(top, [top[0], y0, top[2]], 0.004, 40, [0.3, 0.25, 0.2], orn.birth);
+      for (let i = 0; i < 1400; i++) {
+        const u = rnd() - 0.5, v = rnd(), sideOut = i % 2 ? 1 : -1;
+        add(top[0] + tx * u * SW + lean * v, y0 - v * SH, top[2] + tz * u * SW,
+          sideOut * Math.cos(yaw), 0.2, sideOut * Math.sin(yaw), paper[0], paper[1], paper[2], orn.birth, SOLID);
+      }
+      curObj = 0;
+    });
+
+    // flower pots
+    const TULIPS = [[0.95, 0.25, 0.3], [1, 0.8, 0.25], [0.85, 0.45, 0.85], [1, 0.55, 0.3]];
+    const pots = linked('present');
+    pots.forEach((el, gi) => {
+      const a = 3.9 + (gi * TAU) / pots.length + uni(-0.15, 0.15), dist = 1.15 + uni(-0.04, 0.06);
+      const px = dist * Math.cos(a), pz = dist * Math.sin(a), t0 = birthOf(el), PH = 0.18, col = TULIPS[gi % TULIPS.length];
+      const when = (y) => t0 + 0.35 * clamp(y / 0.45, 0, 1);
+      link(el, 'present', col, [px, 0.2, pz], a, t0);
+      seg([px, 0, pz], [px, PH, pz], (s) => 0.1 + 0.04 * s, 1400, (s) => (s > 0.82 ? [0.82, 0.46, 0.3] : [0.68, 0.33, 0.2]), (s) => when(s * PH));
+      for (let i = 0; i < 260; i++) {
+        const rr = 0.13 * Math.sqrt(rnd()), aa = rnd() * TAU;
+        add(px + rr * Math.cos(aa), PH - 0.01, pz + rr * Math.sin(aa), 0, 1, 0, 0.24, 0.16, 0.1, when(PH), SOLID);
+      }
+      for (let f = 0; f < 3; f++) {
+        const fa = a + f * 2.1, off = 0.05, hx = px + off * Math.cos(fa), hz = pz + off * Math.sin(fa), top = 0.33 + 0.05 * f;
+        seg([hx, PH, hz], [hx, top, hz], 0.008, 90, [0.3, 0.6, 0.25], (s) => when(PH + s * (top - PH)));
+        blob([hx, top + 0.04, hz], [0.04, 0.055, 0.04], 260, (n) => (n[1] > 0.7 ? col.map((c) => c * 0.7) : col), when(top));
+      }
+      curObj = 0;
+    });
+
+    // picnic basket
+    basket(3.9 + TAU / (2 * Math.max(1, pots.length)), 0.82);
+
+    // bird
+    const by = C[1] + RY * shell([0, 1, 0]) * 0.97;
+    if (starEl) link(starEl, 'star', [1.0, 0.62, 0.35], [0, by + 0.08, 0], null, T_STAR);
+    const brown = [0.55, 0.38, 0.26], breast = [1, 0.52, 0.28];
+    blob([0, by + 0.08, 0], [0.09, 0.065, 0.065], 700, (n) => (n[0] > 0.2 && n[1] < 0.4 ? breast : brown), T_STAR, STAR);
+    blob([0.08, by + 0.14, 0], [0.045, 0.045, 0.045], 260, (n) => (n[0] > 0.3 && n[1] < 0 ? breast : brown), T_STAR, STAR);
+    seg([0.12, by + 0.14, 0], [0.16, by + 0.135, 0], 0.01, 40, [1, 0.8, 0.3], T_STAR, STAR);
+    seg([-0.07, by + 0.09, 0], [-0.17, by + 0.13, 0], (s) => 0.02 + 0.01 * s, 160, brown, T_STAR, STAR);
+    curObj = 0;
+  }
+
+  // ------------------------------------------------------------ autumn
+  function buildAutumn() {
+    const ARM_Y = 1.42, HEAD_Y = 1.76;
+    const grow = (y) => T_TREE + TREE_DUR * 0.9 * clamp(y / 2.1, 0, 1) + gauss() * 0.04;
+    const plaid = (y, a) => {
+      const line = Math.abs(((y * 16) % 1) - 0.5) < 0.12 || Math.abs((((a / TAU) * 10) % 1) - 0.5) < 0.12;
+      const t = uni(0.85, 1.05);
+      return line ? [0.15 * t, 0.12 * t, 0.1 * t] : [0.66 * t, 0.2 * t, 0.13 * t];
+    };
+    const straw = (x, y, z, n, spread) => {
+      for (let i = 0; i < n; i++) {
+        const d = unit(gauss() * spread[0], gauss() * spread[1] - (spread[1] > spread[0] ? 0.6 : 0), gauss() * spread[2]);
+        const l = uni(0.02, 0.1), tone = uni(0.75, 1.05);
+        add(x + d[0] * l, y + d[1] * l, z + d[2] * l, d[0], 0.6, d[2], 0.92 * tone, 0.76 * tone, 0.38 * tone, grow(y), NEEDLE);
+      }
+    };
+
+    // post and crossbar
+    const wood = (s, a) => { const b = 0.75 + 0.25 * Math.sin(s * 60 + a * 3); return [0.42 * b, 0.29 * b, 0.17 * b]; };
+    seg([0, 0, 0], [0, HEAD_Y, 0], 0.04, 1300, wood, (s) => T_TRUNK + s * 1.2);
+    seg([-0.66, ARM_Y, 0], [0.66, ARM_Y, 0], 0.032, 900, wood, T_TRUNK + 1.2);
+
+    // legs, coat, sleeves
+    for (const side of [-1, 1]) {
+      seg([side * 0.09, 0.4, 0], [side * 0.1, 0.98, 0], 0.07, 1600, (s, a) => {
+        const t = uni(0.85, 1.05), patch = side > 0 && s > 0.35 && s < 0.55 && Math.cos(a) < -0.2;
+        return patch ? [0.62 * t, 0.5 * t, 0.3 * t] : [0.27 * t, 0.34 * t, 0.48 * t];
+      }, (s) => grow(0.4 + s * 0.58));
+      straw(side * 0.09, 0.4, 0, 260, [0.7, 1.2, 0.7]);
+      seg([side * 0.14, ARM_Y, 0], [side * 0.6, ARM_Y - 0.03, 0], 0.065, 2200, (s, a) => plaid(s * 0.5, a), (s) => grow(ARM_Y) + 0.3 * s);
+      straw(side * 0.66, ARM_Y - 0.03, 0, 220, [1.4, 0.6, 0.6]);
+    }
+    seg([0, 0.92, 0], [0, 1.5, 0], (s) => 0.19 - 0.03 * s, 6000, (s, a) => plaid(s * 0.6, a), (s) => grow(0.92 + s * 0.58));
+    blob([0, 1.5, 0], [0.18, 0.06, 0.16], 900, (n) => plaid(n[0], n[2] * 3), grow(1.5));
+    for (let i = 0; i < 9000; i++) {
+      const y = uni(0.95, 1.5), rr = 0.15 * Math.sqrt(rnd()), a = rnd() * TAU;
+      add(rr * Math.cos(a), y, rr * Math.sin(a), 0, 1, 0, 0, 0, 0, grow(y), OCC);
+    }
+
+    // pumpkin head and hat
+    const headR = [0.2, 0.165, 0.2];
+    const ribbed = (n, base) => { const t = 0.7 + 0.3 * Math.abs(Math.cos(4 * Math.atan2(n[2], n[0]))); return base.map((c) => c * t); };
+    blob([0, HEAD_Y, 0], headR, 2600, (n) => ribbed(n, [0.95, 0.5, 0.12]), grow(HEAD_Y));
+    const hatY = HEAD_Y + 0.12, felt = [0.33, 0.24, 0.15];
+    for (let i = 0; i < 1600; i++) {
+      const rr = 0.3 * Math.sqrt(uni(0.05, 1)), a = rnd() * TAU;
+      add(rr * Math.cos(a), hatY, rr * Math.sin(a), 0, 1, 0, felt[0], felt[1], felt[2], grow(hatY), SOLID);
+    }
+    seg([0, hatY, 0], [0, hatY + 0.22, 0], (s) => 0.145 - 0.03 * s, 1500, (s) => (s < 0.25 ? [0.62, 0.2, 0.12] : felt), grow(hatY + 0.1));
+    blob([0, hatY + 0.22, 0], [0.115, 0.02, 0.115], 300, felt, grow(hatY + 0.2));
+
+    // jack-o'-lantern face, lit at the end
+    if (starEl) link(starEl, 'star', [1.0, 0.75, 0.3], [0, HEAD_Y, 0], null, T_STAR);
+    const carved = (x, y) => {
+      const eye = (cx) => y > 0.15 && y < 0.42 && Math.abs(x - cx) < 0.12 * (0.42 - y) / 0.27;
+      const mouth = y > -0.5 && y < -0.24 && Math.abs(x) < 0.45 && !(y > -0.3 && Math.abs(((x + 0.55) / 0.22) % 1 - 0.5) < 0.22);
+      return eye(-0.34) || eye(0.34) || mouth;
+    };
+    for (const d of fib(5200)) {
+      if (d[2] > -0.45 || !carved(d[0], d[1])) continue;
+      add(d[0] * headR[0] * 1.01, HEAD_Y + d[1] * headR[1] * 1.01, d[2] * headR[2] * 1.01, d[0], d[1], d[2], 1, 0.86, 0.38, T_STAR, STAR);
+    }
+    curObj = 0;
+
+    // crows, scattered: a few perched, the rest on the ground
+    const hatTop = HEAD_Y + 0.12;
+    const SPOTS = [
+      [-0.5, ARM_Y + 0.12, 0.02, 0.5], [0.22, hatTop + 0.08, 0.04, -0.9], [0.42, ARM_Y + 0.12, -0.02, 2.6],
+      [0.31, 0.07, 0.39, 0.3], [-0.45, 0.07, 0.21, -1.2], [-0.2, 0.07, -0.46, 2.0],
+      [0.39, 0.07, -0.32, -2.4], [0.05, 0.07, 0.55, 3.0], [-0.5, 0.07, -0.15, 1.1],
+    ];
+    const ink = [0.24, 0.24, 0.3], beak = [0.55, 0.48, 0.3];
+    linked('ornament-red').map((el) => ({ el, type: 'ornament-red', birth: birthOf(el) })).forEach((orn, k) => {
+      const [x, y, z, yaw] = SPOTS[k] || [0.55 * Math.cos(k * 2.39996), 0.07, 0.55 * Math.sin(k * 2.39996), k];
+      const f = [-Math.sin(yaw), 0, -Math.cos(yaw)], at = (ahead, up) => [x + f[0] * ahead, y + up, z + f[2] * ahead];
+      const head = at(0.085, 0.06);
+      link(orn.el, orn.type, [0.95, 0.62, 0.3], [x, y, z], Math.atan2(z, x), orn.birth);
+      seg(at(-0.09, 0.01), at(0.07, 0), (s) => 0.07 * Math.sin(Math.PI * (0.12 + 0.8 * s)), 900, ink, orn.birth);
+      blob(head, [0.045, 0.045, 0.045], 260, ink, orn.birth);
+      seg([head[0] + f[0] * 0.04, head[1], head[2] + f[2] * 0.04], [head[0] + f[0] * 0.095, head[1] - 0.01, head[2] + f[2] * 0.095], 0.012, 40, beak, orn.birth);
+      seg(at(-0.08, 0), at(-0.19, -0.05), (s) => 0.02 + 0.012 * s, 140, ink.map((c) => c * 0.8), orn.birth);
+      curObj = 0;
+    });
+
+    // maple leaves pinned to the coat for the wins
+    const MAPLE = [[1, 0.62, 0.15], [1, 0.82, 0.28], [1, 0.45, 0.14]];
+    linked('ornament-gold').forEach((el, k) => {
+      const phi = -Math.PI / 2 + (k - 1) * 0.55, ly = 1.32 - 0.16 * k, rc = 0.19 - 0.03 * ((ly - 0.92) / 0.58) + 0.012;
+      const ox = Math.cos(phi), oz = Math.sin(phi), tx = -oz, tz = ox, t0 = birthOf(el), col = MAPLE[k % MAPLE.length];
+      link(el, 'ornament-gold', col, [rc * ox, ly, rc * oz], phi, t0);
+      for (let i = 0; i < 1500; i++) {
+        const th = rnd() * TAU, rr = Math.sqrt(rnd()) * 0.12 * (0.55 + 0.45 * Math.abs(Math.cos(2.5 * th)));
+        const u = rr * Math.cos(th + 0.3), v = rr * Math.sin(th + 0.3), vein = Math.abs(Math.sin(2.5 * th)) < 0.08 ? 0.7 : 1;
+        add(rc * ox + tx * u, ly + v, rc * oz + tz * u, ox, 0.1, oz, col[0] * vein, col[1] * vein, col[2] * vein, t0, SOLID);
+      }
+      curObj = 0;
+    });
+
+    // string lights on a short fence behind
+    const FENCE = 5, FR = 1.32, posts = [];
+    for (let i = 0; i < FENCE; i++) {
+      const a = Math.PI * (0.18 + (0.64 * i) / (FENCE - 1)), p = [FR * Math.cos(a), 0, FR * Math.sin(a)];
+      posts.push(p);
+      seg(p, [p[0], 0.5, p[2]], 0.026, 260, wood, T_TRUNK + 0.6);
+      if (i) seg([posts[i - 1][0], 0.4, posts[i - 1][2]], [p[0], 0.4, p[2]], 0.016, 260, wood, T_TRUNK + 0.7);
+    }
+    // an owl on a fence post for school
+    linked('ornament-blue').forEach((el, k) => {
+      const p = posts[(1 + k * 2) % FENCE], t0 = birthOf(el), yaw = Math.atan2(-p[2], -p[0]);
+      const f = [Math.cos(yaw), Math.sin(yaw)], side = [-f[1], f[0]], by = 0.6;
+      const feather = [0.5, 0.4, 0.3], pale = [0.85, 0.78, 0.62];
+      link(el, 'ornament-blue', [0.95, 0.85, 0.5], [p[0], by + 0.08, p[2]], Math.atan2(p[2], p[0]), t0);
+      blob([p[0], by, p[2]], [0.075, 0.095, 0.075], 900, (n) => (n[0] * f[0] + n[2] * f[1] > 0.5 ? pale : feather), t0);
+      blob([p[0], by + 0.13, p[2]], [0.065, 0.06, 0.065], 600, feather, t0);
+      for (const sd of [-1, 1]) {
+        const ex = p[0] + f[0] * 0.05 + side[0] * sd * 0.028, ez = p[2] + f[1] * 0.05 + side[1] * sd * 0.028;
+        blob([ex, by + 0.135, ez], [0.022, 0.022, 0.022], 90, [1, 0.85, 0.3], t0, STAR);
+        seg([p[0] + side[0] * sd * 0.04, by + 0.17, p[2] + side[1] * sd * 0.04], [p[0] + side[0] * sd * 0.055, by + 0.22, p[2] + side[1] * sd * 0.055], 0.012, 40, feather, t0);
+      }
+      curObj = 0;
+    });
+    for (let i = 1, n = 0; i < FENCE; i++) {
+      const p = posts[i - 1], q = posts[i];
+      for (let j = 0; j < 7; j++, n++) {
+        const u = (j + 0.5) / 7;
+        bulb(p[0] + (q[0] - p[0]) * u, 0.5 - 0.09 * Math.sin(Math.PI * u), p[2] + (q[2] - p[2]) * u,
+          T_GARLAND + GARLAND_DUR * (n / 28), n % 2 ? CANDLE : 5);
+      }
+    }
+
+    // pumpkins
+    const patch = linked('present');
+    patch.forEach((el, gi) => {
+      const a = 3.9 + (gi * TAU) / patch.length + uni(-0.15, 0.15), dist = 0.98 + uni(-0.04, 0.06);
+      const r = 0.27 - 0.04 * (gi % 3), px = dist * Math.cos(a), pz = dist * Math.sin(a), t0 = birthOf(el);
+      const col = gi % 3 === 2 ? [0.95, 0.8, 0.55] : [0.95, 0.48, 0.1];
+      link(el, 'present', col, [px, r * 0.75, pz], a, t0);
+      blob([px, r * 0.75, pz], [r, r * 0.75, r], 3200, (n) => ribbed(n, col), (n) => t0 + 0.35 * ((n[1] + 1) / 2));
+      seg([px, r * 1.45, pz], [px + 0.03, r * 1.45 + 0.09, pz], 0.022, 80, [0.32, 0.4, 0.18], t0 + 0.35);
+      curObj = 0;
+    });
+
+    // hay bale with the polaroids
+    const snaps = linked('polaroid');
+    if (snaps.length) {
+      const ba = 3.9 + TAU / (2 * Math.max(1, patch.length)), bd = 0.82, bx = bd * Math.cos(ba), bz = bd * Math.sin(ba);
+      const W2 = 0.3, D2 = 0.18, BH = 0.26, ca = Math.cos(ba), sa = Math.sin(ba);
+      const hay = (u, v) => {
+        const twine = Math.abs(u - 0.3) < 0.03 || Math.abs(u - 0.7) < 0.03, t = uni(0.7, 1.05);
+        return twine ? [0.45 * t, 0.32 * t, 0.18 * t] : [0.86 * t, 0.7 * t, 0.36 * t];
+      };
+      const put = (lx, ly, lz, nx, ny, nz, col) => add(bx + lx * -sa + lz * ca, ly, bz + lx * ca + lz * sa,
+        nx * -sa + nz * ca, ny, nx * ca + nz * sa, col[0], col[1], col[2], T_TRUNK + 0.5 + (ly / BH) * 0.5, NEEDLE);
+      for (let i = 0; i < 5200; i++) {
+        const u = rnd(), v = rnd(), face = i % 5;
+        if (face === 0) put((u - 0.5) * 2 * W2, BH, (v - 0.5) * 2 * D2, 0, 1, 0, hay(u, v));
+        else if (face < 3) put((u - 0.5) * 2 * W2, v * BH, face === 1 ? -D2 : D2, 0, 0, face === 1 ? -1 : 1, hay(u, v));
+        else put(face === 3 ? -W2 : W2, v * BH, (u - 0.5) * 2 * D2, face === 3 ? -1 : 1, 0, 0, hay(0.5, v));
+      }
+      fanCards(snaps, bx, BH + 0.1, bz, ba);
+    }
+  }
+
   const make = (builder) => {
     pts.length = 0; objects = []; lightTimes = []; photoJobs = []; curObj = 0;
     builder();
@@ -426,12 +704,26 @@
     pts.length = 0;
     return scene;
   };
-  const scenes = { winter: make(buildWinter), summer: make(buildSummer) };
-  let P = scenes.winter.P, N = scenes.winter.N;
-  let summer = false;
+  const builders = { spring: buildSpring, summer: buildSummer, autumn: buildAutumn, winter: buildWinter };
+  const scenes = {};
+  let P = new Float32Array(0), N = 0;
+  let season = 'winter';
+  // particles: share of flakes shown, speed, direction, sway, colours; ground: density and tint
+  const LOOK = {
+    winter: { every: 1, speed: 1, up: false, sway: 0.006, cols: ['244,236,222'], dens: 1 },
+    spring: { every: 2, speed: 0.4, up: false, sway: 0.03, cols: ['255,196,214', '255,226,236', '250,170,196'], dens: 1.5, ground: [120, 196, 112], fleck: [255, 196, 214] },
+    summer: { every: 3, speed: 0.35, up: true, sway: 0.006, cols: ['255,232,170'], dens: 1.35, ground: [246, 214, 150] },
+    autumn: { every: 2, speed: 0.5, up: false, sway: 0.04, cols: ['236,120,48', '214,64,40', '240,180,60'], dens: 1.3, ground: [196, 158, 96], fleck: [222, 96, 44] },
+  };
+  const THEME_COLOR = { spring: '#1f3326', summer: '#2b3dc3', autumn: '#2e1a2b', winter: '#2a1b12' };
 
-  for (const scene of Object.values(scenes)) for (const job of scene.jobs) {
-    if (!job.src) continue;
+  const sceneFor = (name) => scenes[name] || (scenes[name] = paint(make(builders[name])));
+  function paint(scene) {
+    for (const job of scene.jobs) paintJob(scene, job);
+    return scene;
+  }
+  function paintJob(scene, job) {
+    if (!job.src) return;
     const img = new Image();
     img.onload = () => {
       const S = 40, c = document.createElement('canvas');
@@ -632,19 +924,20 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
+    const look = LOOK[season];
     for (let i = 0, o = 0; i < FLAKES; i++, o += 5) {
-      if (summer && i % 3) continue;
+      if (i % look.every) continue;
       const depth = flakes[o + 3];
-      const fall = (flakes[o + 1] + flakes[o + 2] * clock * (summer ? 0.35 : 1)) % 1;
-      const y = summer ? 1 - fall : fall;
-      const x = flakes[o] + 0.006 * Math.sin(clock * 0.5 + flakes[o + 4]);
+      const fall = (flakes[o + 1] + flakes[o + 2] * clock * look.speed) % 1;
+      const y = look.up ? 1 - fall : fall;
+      const x = flakes[o] + look.sway * Math.sin(clock * 0.5 + flakes[o + 4]);
       const px = x * W, py = y * H;
       const cell = Math.floor(py / cellH) * cols + Math.floor(px / cellW);
       if (depth < 0.85 && ibuf[cell] >= 0) continue;
       const tw = 0.55 + 0.45 * Math.sin(clock * (0.6 + depth) + flakes[o + 4] * 3);
       const s = 0.9 + 1.8 * depth * depth;
       const quiet = wide && px > originX * 1.75 ? 0.4 : 1;
-      ctx.fillStyle = `rgba(${summer ? '255,232,170' : '244,236,222'},${(0.2 + 0.7 * depth) * tw * quiet})`;
+      ctx.fillStyle = `rgba(${look.cols[i % look.cols.length]},${(0.2 + 0.7 * depth) * tw * quiet})`;
       ctx.fillRect(px, py, s, s);
     }
 
@@ -670,10 +963,11 @@
           const gr = groundR[cell];
           if (gr < 0 || gr > reveal) continue;
           const hh = groundHash[cell];
-          const dens = (0.62 * Math.exp(-Math.pow(gr / 0.85, 2)) + 0.05 * (1 - gr / GROUND_R)) * (summer ? 1.35 : 1);
+          const dens = (0.62 * Math.exp(-Math.pow(gr / 0.85, 2)) + 0.05 * (1 - gr / GROUND_R)) * look.dens;
           if (hh > dens) continue;
           const b = 0.4 + 0.6 * (1 - gr / GROUND_R);
-          ctx.fillStyle = summer ? css((b * 246) | 0, (b * 214) | 0, (b * 150) | 0)
+          const tint = look.fleck && hh < dens * 0.08 ? look.fleck : look.ground;
+          ctx.fillStyle = tint ? css((b * tint[0]) | 0, (b * tint[1]) | 0, (b * tint[2]) | 0)
             : css((b * (228 + 20 * warm)) | 0, (b * 222) | 0, (b * (214 - 24 * warm)) | 0);
           ctx.fillText(hh < dens * 0.08 ? '*' : hh < dens * 0.5 ? ':' : '.', px, py);
           continue;
@@ -991,29 +1285,26 @@
   }
 
   // ------------------------------------------------------------ season
-  const seasonBtn = document.getElementById('season');
+  const seasonBtns = document.querySelectorAll('[data-season]');
+  const worded = document.querySelectorAll('[data-spring], [data-summer], [data-autumn]');
   function setSeason(name, replay) {
-    const season = scenes[name] ? name : 'winter';
-    summer = season === 'summer';
-    ({ P, N, objects, lightTimes } = scenes[season]);
+    season = builders[name] ? name : 'winter';
+    ({ P, N, objects, lightTimes } = sceneFor(season));
     hoverObj = null; focusObj = null;
     document.documentElement.dataset.theme = season;
     for (const obj of objects) obj.el.style.setProperty('--accent', obj.accent);
-    for (const el of document.querySelectorAll('[data-summer]')) {
+    for (const el of worded) {
       if (el.dataset.winter === undefined) el.dataset.winter = el.textContent;
-      el.textContent = summer ? el.dataset.summer : el.dataset.winter;
+      el.textContent = el.dataset[season] || el.dataset.winter;
     }
+    for (const btn of seasonBtns) btn.setAttribute('aria-pressed', btn.dataset.season === season);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = summer ? '#2b3dc3' : '#2a1b12';
-    if (replay) {
-      t = 0; autoT = reduced ? AUTO_END : 0;
-      try { localStorage.setItem('season', season); } catch (err) { /* private mode */ }
-    }
+    if (meta) meta.content = THEME_COLOR[season];
+    if (replay) { t = 0; autoT = reduced ? AUTO_END : 0; }
   }
-  if (seasonBtn) seasonBtn.addEventListener('click', () => setSeason(summer ? 'winter' : 'summer', true));
-  let savedSeason = null;
-  try { savedSeason = localStorage.getItem('season'); } catch (err) { /* private mode */ }
-  setSeason(query.get('season') || savedSeason || 'winter', false);
+  for (const btn of seasonBtns) btn.addEventListener('click', () => { if (btn.dataset.season !== season) setSeason(btn.dataset.season, true); });
+  const month = new Date().getMonth();
+  setSeason(query.get('season') || ['winter', 'spring', 'summer', 'autumn'][Math.floor(((month + 1) % 12) / 3)], false);
 
   for (const a of document.querySelectorAll('a[href]')) {
     if (/^(#|mailto:)/.test(a.getAttribute('href'))) continue;
