@@ -402,3 +402,7 @@ user approves.
 - Social icons: ink (not grey), 20 px glyphs aligned to the heading's left edge, teal on hover.
 - Follow-up: teal chosen. The 3D cursor is now teal only and larger (arrow ~28 px, hand ~31 px, on
   an 88 px canvas); image fallbacks ~27/28 px; the `?cursor=` switch and orange files are gone.
+- Follow-up: 3D cursor a touch larger (arrow ~32 px, hand ~35 px). It now lives in the top layer
+  (a manual popover, re-raised whenever another popup opens), so the films list no longer swaps it
+  for the image cursor; scrolling under a still pointer re-checks arrow vs hand. Image fallbacks
+  smaller (~20/22 px).

@@ -111,7 +111,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em
 @media (hover: hover) and (pointer: fine) {
   :root {
     --arrow: image-set(url('/cursor/thick-arrow-teal.png') 1x, url('/cursor/thick-arrow-teal@2x.png') 2x) 1 0, auto;
-    --hand: image-set(url('/cursor/thick-hand-teal.png') 1x, url('/cursor/thick-hand-teal@2x.png') 2x) 11 0, pointer;
+    --hand: image-set(url('/cursor/thick-hand-teal.png') 1x, url('/cursor/thick-hand-teal@2x.png') 2x) 9 0, pointer;
   }
   html { cursor: var(--arrow); }
   a, summary, select { cursor: var(--hand); }
@@ -141,9 +141,11 @@ p { margin: 0; text-wrap: pretty; }
 
 /* the 3D clay cursor (src/scripts/cursor3d.ts); while it shows, the image cursors step aside */
 .cursor-3d {
-  position: fixed; left: 0; top: 0; width: 88px; height: 88px; z-index: 2147483647;
+  position: fixed; left: 0; top: 0; width: 96px; height: 96px; z-index: 2147483647;
   pointer-events: none; will-change: transform; transition: opacity 120ms ease;
 }
+/* it sits in the top layer as a popover: drop the popover's default box */
+.cursor-3d[popover] { inset: 0 auto auto 0; margin: 0; padding: 0; border: 0; background: none; overflow: visible; }
 html.has-cursor-3d { --arrow: none; --hand: none; }
 
 /* the faint wireframe terrain behind the page (src/scripts/backdrop.ts) */

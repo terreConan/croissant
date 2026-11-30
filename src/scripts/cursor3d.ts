@@ -1,8 +1,8 @@
 // A real 3D clay cursor: a small transparent WebGL canvas pinned to the pointer, drawing a clay arrow
 // (a pointing hand over anything clickable) that swings around its tip as you move, squishes when you
 // press, and pops when it changes. Loaded only for a mouse, with motion allowed and WebGL; until it is
-// ready, and whenever it steps aside (text fields, popovers, leaving the window), the clay image
-// cursors from global.css show instead.
+// ready, and whenever it steps aside (text fields, leaving the window), the clay image cursors from
+// global.css show instead. It lives in the top layer (a manual popover) so popups never cover it.
 import {
   WebGLRenderer, Scene, OrthographicCamera, HemisphereLight, DirectionalLight, Box3, Vector3,
   Group, Mesh, MeshStandardMaterial, SRGBColorSpace, ACESFilmicToneMapping,
@@ -11,15 +11,19 @@ import type { Object3D, BufferGeometry } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
-const W = 88, H = 88;   // canvas, css px
-const OX = 18, OY = 14; // where the hotspot sits inside it
-const SIZE = { arrow: 28, hand: 31 }; // on-screen height, css px
+const W = 96, H = 96;   // canvas, css px
+const OX = 20, OY = 16; // where the hotspot sits inside it
+const SIZE = { arrow: 32, hand: 35 }; // on-screen height, css px
 // Tripo's align_image puts the hand's picture view on the side axis, and laid the arrow flat on its back
 const ORIENT = { arrow: [Math.PI / 2, 0, -Math.PI / 2], hand: [0, -Math.PI / 2, 0] } as const;
 
 const canvas = document.createElement('canvas');
 canvas.className = 'cursor-3d';
 canvas.setAttribute('aria-hidden', 'true');
+const layered = 'showPopover' in canvas;
+if (layered) canvas.popover = 'manual';
+// any popup that opens goes on top of the top layer, so lift the cursor back above it
+const raise = () => { if (layered && canvas.isConnected) { canvas.hidePopover(); canvas.showPopover(); } };
 const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(W, H, false);
@@ -119,9 +123,7 @@ addEventListener('pointermove', (e) => {
   px = e.clientX; py = e.clientY;
   canvas.style.transform = `translate3d(${px - OX}px, ${py - OY}px, 0)`;
   const t = e.target as Element;
-  const overText = !!t.closest?.(TEXT);
-  const popover = !!document.querySelector(':popover-open'); // the top layer would cover the canvas
-  show(!overText && !popover);
+  show(!t.closest?.(TEXT) && (layered || !document.querySelector(':popover-open')));
   setKind(t.closest?.(CLICKABLE) ? 'hand' : 'arrow');
   // swing with the motion: lean into horizontal moves, nod with vertical ones
   const clamp = (n: number, m: number) => Math.max(-m, Math.min(m, n));
@@ -135,7 +137,17 @@ addEventListener('pointermove', (e) => {
 document.addEventListener('pointerout', (e) => { if (!e.relatedTarget) show(false); });
 addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { scale.to = 0.82; wake(); } });
 addEventListener('pointerup', () => { scale.to = 1; wake(); });
-document.addEventListener('toggle', () => { if (document.querySelector(':popover-open')) show(false); }, true);
+document.addEventListener('toggle', (e) => {
+  if (e.target === canvas) return;
+  if (layered) { if ((e as ToggleEvent).newState === 'open') raise(); }
+  else if (document.querySelector(':popover-open')) show(false); // no top layer: step aside instead
+}, true);
+// scrolling moves the page under a still pointer: re-check what it is over
+addEventListener('scroll', () => {
+  if (!shown) return;
+  const t = document.elementFromPoint(px, py);
+  if (t) setKind(t.closest(CLICKABLE) ? 'hand' : 'arrow');
+}, { passive: true });
 
 let running = false, last = 0;
 function wake() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
@@ -158,5 +170,6 @@ Promise.all([load('arrow'), load('hand')]).then(() => {
   models.arrow!.visible = true;
   document.body.append(canvas);
   canvas.style.opacity = '0';
+  if (layered) canvas.showPopover();
   wake();
 }).catch(() => { /* keep the image cursors */ });
