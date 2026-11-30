@@ -9,6 +9,8 @@
   },
   // say-hi mail: Email Routing must be on for andrshin.com and MAIL_TO verified as a destination
   "send_email": [{ "name": "MAIL", "destination_address": "andrew.shin@columbia.edu" }],
+  // keep Worker logs so failures can be read after the fact (dashboard → Workers → croissant → Logs)
+  "observability": { "enabled": true },
   "vars": {
     "MAIL_FROM": "hi@andrshin.com",
     "MAIL_TO": "andrew.shin@columbia.edu"

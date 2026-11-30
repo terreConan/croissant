@@ -23,7 +23,8 @@
   --vein: #ffffff;
   --vein-shadow: #5a4034;
   --ribbon: #5f5a56;
-  --mesh-ink: 70 60 55;
+  --mesh-near: 122 98 92;
+  --mesh-far: 214 166 152;
   --glass: rgb(252 248 245 / 0.72);
   --glass-edge: rgb(255 255 255 / 0.7);
   --glass-shadow: rgb(60 40 30 / 0.12);

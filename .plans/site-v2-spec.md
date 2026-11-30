@@ -338,3 +338,12 @@ user approves.
   best practices 100, SEO 100; TBT 0 ms, CLS 0.001, FCP 1.1 s, LCP 2.9–3.5 s (over the 2.5 s target
   on this harsh profile; the painted hero is the LCP). Desktop: 99, LCP 0.9 s.
 - Web Analytics: enable Cloudflare's automatic setup for andrshin.com in the dashboard (no code).
+
+## Deploy notes (2026-11-30)
+
+- Live on andrshin.com (Worker `croissant`). Turnstile site key lives in `.env.production` (public);
+  the secret must be a Worker secret named exactly `TURNSTILE_SECRET`.
+- The Worker now returns JSON for every failure (missing secret → "the form isn’t set up yet",
+  crashes → logged + "something broke on my end"); observability logs are on.
+- Favicon and apple-touch icon are a Columbia-blue clay "A". Mesh colour runs taupe-rose (near) to
+  blush (far) with depth-graded opacity.

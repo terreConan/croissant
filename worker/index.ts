@@ -53,6 +53,10 @@ async function hi(req: Request, env: Env) {
   if (!subject || subject.length > 150) return json({ error: 'add a short subject' }, 400);
   if (!message || message.length > 5000) return json({ error: 'add a message (under 5000 characters)' }, 400);
 
+  if (!env.TURNSTILE_SECRET) {
+    console.error('TURNSTILE_SECRET is not set (npx wrangler secret put TURNSTILE_SECRET)');
+    return json({ error: 'the form isn’t set up yet' }, 503);
+  }
   const ok = await verifyTurnstile(str('token'), env.TURNSTILE_SECRET, req.headers.get('cf-connecting-ip'));
   if (!ok) return json({ error: 'bot check failed, refresh and try again' }, 403);
 
@@ -74,7 +78,7 @@ async function hi(req: Request, env: Env) {
   try {
     await env.MAIL.send(new EmailMessage(env.MAIL_FROM, env.MAIL_TO, raw));
   } catch (e) {
-    console.error('send failed', e);
+    console.error('send failed', e instanceof Error ? `${e.name}: ${e.message}` : e);
     return json({ error: 'mail server said no' }, 502);
   }
   return json({ ok: true });
@@ -83,7 +87,15 @@ async function hi(req: Request, env: Env) {
 export default {
   async fetch(req: Request, env: Env) {
     const url = new URL(req.url);
-    if (url.pathname === '/api/hi') return hi(req, env);
+    if (url.pathname === '/api/hi') {
+      try {
+        return await hi(req, env);
+      } catch (e) {
+        // never answer the form with an HTML error page: log the cause, return JSON
+        console.error('say-hi failed', e instanceof Error ? `${e.name}: ${e.message}` : e);
+        return json({ error: 'something broke on my end' }, 500);
+      }
+    }
     return env.ASSETS.fetch(req);
   },
 };

@@ -198,7 +198,9 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '1x0000000000000000
         body: JSON.stringify({ ...data, token }),
       });
       const body = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(body.error || 'failed');
+      // a 404 means there is no worker behind this page (e.g. the plain dev server)
+      if (r.status === 404) throw new Error('the form only sends on the live site');
+      if (!r.ok) throw new Error(body.error || `error ${r.status}`);
       form.reset();
       say('sent! i’ll get back to you soon.', 'ok');
     } catch (err) {

@@ -7,8 +7,15 @@ canvas.setAttribute('aria-hidden', 'true');
 document.body.prepend(canvas);
 const ctx = canvas.getContext('2d')!;
 const still = matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 699px)');
-const INK = getComputedStyle(document.documentElement).getPropertyValue('--mesh-ink').trim() || '70 60 55';
-const ink = (a: number) => `rgb(${INK} / ${a.toFixed(3)})`;
+const css = getComputedStyle(document.documentElement);
+const rgb = (name: string, fallback: string) => (css.getPropertyValue(name).trim() || fallback).split(/\s+/).map(Number);
+const NEAR = rgb('--mesh-near', '122 98 92');  // taupe-rose up close
+const FAR = rgb('--mesh-far', '214 166 152');  // blush that melts into the page
+// colour and opacity both follow depth: z = 0 near, 1 far
+const ink = (z: number, a: number) => {
+  const c = NEAR.map((n, i) => Math.round(n + (FAR[i] - n) * z));
+  return `rgb(${c[0]} ${c[1]} ${c[2]} / ${a.toFixed(3)})`;
+};
 let w = 0, h = 0, t = 0, last = 0;
 
 const size = () => {
@@ -46,9 +53,9 @@ function drawMesh() {
   ctx.lineWidth = 0.6;
   ctx.lineJoin = 'round';
   const stroke = (line: Pt[], z: number) => {
-    const a = 0.09 * (1 - z * 0.85) ** 1.8;
+    const a = 0.13 * (1 - z * 0.9) ** 2.2;
     if (a < 0.004) return;
-    ctx.strokeStyle = ink(a);
+    ctx.strokeStyle = ink(z, a);
     ctx.beginPath();
     ctx.moveTo(line[0][0], line[0][1]);
     for (let i = 1; i < line.length - 1; i++) {
