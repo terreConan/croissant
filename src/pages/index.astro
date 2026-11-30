@@ -71,7 +71,6 @@ import { stacks } from '../data/photos';
 
   <script>
     import '../scripts/clay';
-    import('../scripts/backdrop');
 
     // real 3D clay: only after the page has settled, never for reduced motion or without WebGL
     const canGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
@@ -79,8 +78,16 @@ import { stacks } from '../data/photos';
       if (matchMedia('(prefers-reduced-motion: reduce)').matches || !canGL()) return;
       import('../scripts/clay3d');
     };
+    // the background waits for idle too, so it never competes with the first paint
+    const back = () => import('../scripts/backdrop');
     const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 1200));
-    if (document.readyState === 'complete') idle(start); else addEventListener('load', () => idle(start), { once: true });
+    // three.js waits until a clay object is about to scroll into view (the hero has none)
+    const soon = () => {
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); idle(start); } }, { rootMargin: '300px 0px' });
+      document.querySelectorAll('[data-clay]').forEach((el) => io.observe(el));
+    };
+    const settle = () => { idle(back); soon(); };
+    if (document.readyState === 'complete') settle(); else addEventListener('load', settle, { once: true });
   </script>
 </body>
 </html>

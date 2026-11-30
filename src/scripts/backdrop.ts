@@ -1,11 +1,12 @@
 // The page background: a faint wireframe of rolling terrain on one fixed 2D canvas (nothing to
-// download). Drifts slowly at a low frame rate, pauses in background tabs, still under reduced motion.
+// download). Drifts slowly at a low frame rate on desktop; on phones and under reduced motion it is
+// drawn once and stays still (battery, and it is barely visible there anyway).
 const canvas = document.createElement('canvas');
 canvas.className = 'backdrop';
 canvas.setAttribute('aria-hidden', 'true');
 document.body.prepend(canvas);
 const ctx = canvas.getContext('2d')!;
-const still = matchMedia('(prefers-reduced-motion: reduce)');
+const still = matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 699px)');
 const INK = getComputedStyle(document.documentElement).getPropertyValue('--mesh-ink').trim() || '70 60 55';
 const ink = (a: number) => `rgb(${INK} / ${a.toFixed(3)})`;
 let w = 0, h = 0, t = 0, last = 0;
@@ -41,7 +42,7 @@ function terrain(cols: number, rows: number): Pt[][] {
 }
 
 function drawMesh() {
-  const pts = terrain(96, 44);
+  const pts = terrain(72, 32);
   ctx.lineWidth = 0.6;
   ctx.lineJoin = 'round';
   const stroke = (line: Pt[], z: number) => {
@@ -66,7 +67,7 @@ function drawMesh() {
 const draw = () => { ctx.clearRect(0, 0, w, h); drawMesh(); };
 
 function loop(now: number) {
-  if (!document.hidden && now - last > 50) { t += 0.025; last = now; draw(); } // ~20 fps, slow drift
+  if (!document.hidden && now - last > 80) { t += 0.04; last = now; draw(); } // ~12 fps, slow drift
   requestAnimationFrame(loop);
 }
 

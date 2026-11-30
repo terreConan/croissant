@@ -1,13 +1,15 @@
 ---
 // A list that branches: pick a row and a twisting ribbon of dotted strands runs from it to a detail card
 // centred beside the list. On narrow screens the card drops in under the row instead.
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Clay from './Clay.astro';
 import type { Item } from '../data/work';
 
 interface Props { id: string; items: Item[] }
 const { id, items } = Astro.props;
 const panelId = `${id}-panel`;
+// video posters as WebP rather than the source JPEG
+const posters = Object.fromEntries(await Promise.all(items.filter((i) => i.video && i.image).map(async (i) => [i.id, (await getImage({ src: i.image!, format: 'webp', width: Math.min(1080, i.image!.width) })).src])));
 const strands = 36;
 ---
 <div class="branch" data-branch>
@@ -61,7 +63,7 @@ const strands = 36;
             <span class="yt-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span>
           </button>
         ) : item.video ? (
-          <video class="card-media" controls preload="none" playsinline poster={item.image?.src} width={item.image?.width} height={item.image?.height}>
+          <video class="card-media" controls preload="none" playsinline poster={posters[item.id]} width={item.image?.width} height={item.image?.height}>
             <source src={item.video} type="video/mp4" />
           </video>
         ) : item.image ? (

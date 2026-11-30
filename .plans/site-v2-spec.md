@@ -326,3 +326,15 @@ user approves.
   International Logic Olympiad video (YouTube 3RK-x66EQqc) as a lite embed: thumbnail until played,
   then youtube-nocookie.com; switching cards stops it.
 - Fix: clay in an inactive (hidden) branch card no longer renders in 3D on top of the active card.
+
+## Mobile pass (2026-11-30)
+
+- Touch: every small control gets an invisible 44×44 hit area under `(pointer: coarse)` (`.hit`),
+  form inputs 44px tall; email breaks after the @ on narrow screens.
+- Performance: background starts at idle, lighter grid at ~12 fps on desktop, drawn once on phones
+  and under reduced motion; three.js loads only when a clay object nears the viewport; hero encodes
+  at quality 55; video poster as WebP.
+- Lighthouse (production build, simulated mobile slow 4G): performance 91–95, accessibility 100,
+  best practices 100, SEO 100; TBT 0 ms, CLS 0.001, FCP 1.1 s, LCP 2.9–3.5 s (over the 2.5 s target
+  on this harsh profile; the painted hero is the LCP). Desktop: 99, LCP 0.9 s.
+- Web Analytics: enable Cloudflare's automatic setup for andrshin.com in the dashboard (no code).

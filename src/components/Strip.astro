@@ -12,10 +12,10 @@ const { stack } = Astro.props;
     <h3 class="title">{stack.title}</h3>
     <p class="cap">{stack.caption}</p>
     <div class="controls">
-      <button type="button" data-dir="-1" aria-label={`scroll ${stack.title} back`}>
+      <button type="button" class="hit" data-dir="-1" aria-label={`scroll ${stack.title} back`}>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </button>
-      <button type="button" data-dir="1" aria-label={`scroll ${stack.title} forward`}>
+      <button type="button" class="hit" data-dir="1" aria-label={`scroll ${stack.title} forward`}>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </button>
     </div>

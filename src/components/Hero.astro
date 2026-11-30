@@ -9,8 +9,8 @@ import sdTall from '../assets/hero/sd-tall.jpg';
 // art direction: wide painting for landscape viewports, a vertical one for tall screens
 const art = async (wide: ImageMetadata, tall: ImageMetadata) => {
   const sets = await Promise.all([
-    ...(['avif', 'webp'] as const).map((format) => getImage({ src: tall, format, widths: [480, 720, 1080] })),
-    ...(['avif', 'webp'] as const).map((format) => getImage({ src: wide, format, widths: [960, 1440, 2400] })),
+    ...(['avif', 'webp'] as const).map((format) => getImage({ src: tall, format, widths: [480, 720, 1080], quality: 55 })),
+    ...(['avif', 'webp'] as const).map((format) => getImage({ src: wide, format, widths: [960, 1440, 2400], quality: 55 })),
   ]);
   const fallback = await getImage({ src: wide, format: 'jpg', width: 1440 });
   return { sets, fallback };
@@ -44,7 +44,7 @@ const scenes = [
         </p>
         <div class="toggle" role="group" aria-label="city">
           {scenes.map((s, i) => (
-            <button type="button" data-to={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>{s.label}</button>
+            <button type="button" class="hit" data-to={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>{s.label}</button>
           ))}
         </div>
       </div>
