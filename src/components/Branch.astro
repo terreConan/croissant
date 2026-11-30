@@ -1,0 +1,309 @@
+---
+// A list that branches: pick a row and a twisting ribbon of dotted strands runs from it to a detail card
+// centred beside the list. On narrow screens the card drops in under the row instead.
+import { Image, getImage } from 'astro:assets';
+import Clay from './Clay.astro';
+import type { Item } from '../data/work';
+
+interface Props { id: string; items: Item[] }
+const { id, items } = Astro.props;
+const panelId = `${id}-panel`;
+// video posters as WebP rather than the source JPEG
+const posters = Object.fromEntries(await Promise.all(items.filter((i) => i.video && i.image).map(async (i) => [i.id, (await getImage({ src: i.image!, format: 'webp', width: Math.min(1080, i.image!.width) })).src])));
+const strands = 36;
+---
+<div class="branch" data-branch>
+  <ul class="list" role="list">
+    {items.map((item, i) => (
+      <li data-clay-host>
+        <button type="button" class="row" id={item.id} data-key={item.id} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={panelId}>
+          <Clay name={item.icon} size={52} />
+          <span class="text">
+            <span class="name">{item.name}</span>
+            {item.role && <span class="sub">{item.role}</span>}
+          </span>
+          <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+      </li>
+    ))}
+  </ul>
+
+  <svg class="wire" aria-hidden="true">
+    <defs>
+      <linearGradient id={`${id}-fade`} gradientUnits="userSpaceOnUse" data-fade>
+        <stop offset="0" stop-color="white" stop-opacity="0" />
+        <stop offset="0.14" stop-color="white" stop-opacity="1" />
+        <stop offset="0.9" stop-color="white" stop-opacity="1" />
+        <stop offset="1" stop-color="white" stop-opacity="0.5" />
+      </linearGradient>
+      <mask id={`${id}-mask`} maskUnits="userSpaceOnUse">
+        <rect class="reveal" fill={`url(#${id}-fade)`} data-reveal />
+      </mask>
+    </defs>
+    <g class="ribbon" mask={`url(#${id}-mask)`}>
+      {Array.from({ length: strands }, (_, k) => <path class="strand" data-k={k} />)}
+    </g>
+  </svg>
+
+  <div class="panel" id={panelId} role="region" aria-live="polite" aria-label={`${id} details`}>
+    {items.map((item, i) => (
+      <article class="card" data-for={item.id} data-active={i === 0 ? 'true' : 'false'} inert={i !== 0} aria-hidden={i !== 0 ? 'true' : undefined}>
+        <h3 class="card-name">{item.name}</h3>
+        {item.role && <p class="card-role">{item.role}</p>}
+        <p class:list={['card-line', { proof: !item.image && !item.youtube }]}>{item.line}</p>
+        {item.link && (
+          <a class="card-link" href={item.link.href} target="_blank" rel="noopener">
+            {item.link.label}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </a>
+        )}
+        {item.youtube ? (
+          // lite embed: a thumbnail until played, then YouTube's privacy-enhanced player
+          <button type="button" class="yt card-media" data-yt={item.youtube.id} data-title={item.youtube.title} aria-label={`play video: ${item.youtube.title}`}>
+            <img src={`https://i.ytimg.com/vi/${item.youtube.id}/maxresdefault.jpg`} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+            <span class="yt-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span>
+          </button>
+        ) : item.video ? (
+          <video class="card-media" controls preload="none" playsinline poster={posters[item.id]} width={item.image?.width} height={item.image?.height}>
+            <source src={item.video} type="video/mp4" />
+          </video>
+        ) : item.image ? (
+          item.link
+            ? <a class="media-link" href={item.link.href} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                <Image class="card-media" src={item.image} alt="" widths={[480, 720, 1080]} sizes="(min-width: 960px) 520px, calc(100vw - 32px)" formats={['avif', 'webp']} loading="lazy" />
+              </a>
+            : <Image class="card-media" src={item.image} alt={item.alt ?? ''} widths={[480, 720, 1080]} sizes="(min-width: 960px) 520px, calc(100vw - 32px)" formats={['avif', 'webp']} loading="lazy" />
+        ) : (
+          <div class="card-clay"><Clay name={item.icon} size={150} /></div>
+        )}
+      </article>
+    ))}
+  </div>
+</div>
+
+<style>
+  .branch {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--col-gap);
+    align-items: center; /* the card sits centred on the list */
+  }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { border-top: 1px solid var(--line); }
+  .list li:last-child { border-bottom: 1px solid var(--line); }
+  .row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 8px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 12px;
+    transition: background-color 150ms ease;
+  }
+  .row:focus-visible { outline-offset: -2px; }
+  @media (hover: hover) and (pointer: fine) { .row:hover { background: var(--wash); } }
+  .row[aria-expanded='true'] { background: var(--tile); box-shadow: 0 1px 2px var(--shade), 0 8px 24px -16px var(--shadow-rest); }
+  .text { display: grid; gap: 1px; min-width: 0; }
+  .name { font-weight: 600; letter-spacing: -0.01em; }
+  .sub { color: var(--ink-2); font-size: var(--step--1); }
+  .chev { width: 14px; color: var(--ink-2); transition: translate 250ms var(--ease-out), color 150ms ease; }
+  .row[aria-expanded='true'] .chev { color: var(--ink); translate: 3px 0; }
+
+  /* the ribbon: dotted strands that twist like a band of fabric between row and card */
+  .wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .strand { fill: none; stroke: var(--ribbon); stroke-width: 1.05; stroke-linecap: round; stroke-dasharray: 0.1 3.4; }
+  .reveal { transform-box: fill-box; transform-origin: left center; }
+  .wire.drawing .reveal { animation: unveil 900ms var(--ease-out) both; }
+  @keyframes unveil { from { transform: scaleX(0); } }
+  @media (prefers-reduced-motion: reduce) { .wire.drawing .reveal { animation: none; } }
+
+  /* every card shares one grid cell, so the panel is always as tall as the tallest card:
+     switching cards never resizes or re-centres anything, it only cross-fades */
+  .panel { display: grid; justify-items: center; align-items: center; }
+  .panel > .card { grid-area: 1 / 1; }
+  .card {
+    width: min(100%, 520px);
+    display: grid;
+    gap: 8px;
+    padding: clamp(20px, 2.6vw, 28px);
+    background: var(--tile);
+    border-radius: var(--r-tile);
+    box-shadow: 0 1px 2px var(--shade), 0 24px 60px -36px var(--shadow-lift);
+  }
+  .card[data-active='false'] { opacity: 0; visibility: hidden; translate: 0 6px; }
+  .card { transition: opacity 320ms var(--ease-out), translate 320ms var(--ease-out), visibility 0s linear 320ms; }
+  .card[data-active='true'] { transition-delay: 60ms, 60ms, 0s; }
+  @media (prefers-reduced-motion: reduce) { .card { translate: none !important; transition: opacity 200ms ease, visibility 0s linear 200ms; } }
+  .card-name { font-size: var(--step-1); letter-spacing: -0.02em; }
+  .card-role { color: var(--ink-2); font-size: var(--step--1); margin-top: -4px; }
+  .card-line { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.55; margin-top: 4px; }
+  .card-line.proof { color: var(--ink); font-size: 1.5rem; letter-spacing: -0.01em; }
+  .card-link {
+    justify-self: start; display: inline-flex; align-items: center; gap: 2px;
+    color: var(--link); font-size: var(--step--1); text-decoration: none;
+  }
+  .card-link svg { width: 12px; margin-top: 1px; }
+  @media (hover: hover) and (pointer: fine) { .card-link:hover { text-decoration: underline; } }
+  .card :global(.card-media) { width: 100%; height: auto; border-radius: var(--r-media); outline: 1px solid var(--img-edge); outline-offset: -1px; margin-top: 10px; }
+  .media-link { display: block; border-radius: var(--r-media); }
+  .card-clay { display: grid; place-items: center; padding: 12px 0 4px; }
+  .yt { position: relative; display: block; padding: 0; border: 0; cursor: pointer; overflow: hidden; aspect-ratio: 16 / 9; background: var(--ink); }
+  .yt img, .card :global(iframe.card-media) { width: 100%; height: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border: 0; }
+  .yt-play {
+    position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; border-radius: 50%;
+    display: grid; place-items: center; color: var(--ink);
+    background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    transition: scale 150ms ease-out;
+  }
+  .yt-play svg { width: 26px; translate: 2px 0; }
+  .yt:focus-visible { outline-offset: 3px; }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .yt:hover .yt-play { scale: 1.06; } }
+
+  @media (max-width: 899px) {
+    .branch { grid-template-columns: minmax(0, 1fr); }
+    .wire { display: none; }
+    .panel { padding: 4px 0 16px; justify-items: stretch; }
+    .card { width: 100%; }
+    .card[data-active='false'] { display: none; }
+    .panel:not(.inline) { display: none; }
+  }
+</style>
+
+<script>
+  const narrow = matchMedia('(max-width: 899px)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const N = 36;     // strands across the band
+  const SAMPLES = 56; // points along each strand
+  type P = [number, number];
+
+  for (const branch of document.querySelectorAll<HTMLElement>('[data-branch]')) {
+    const list = branch.querySelector<HTMLElement>('.list')!;
+    const panel = branch.querySelector<HTMLElement>('.panel')!;
+    const wire = branch.querySelector<SVGSVGElement>('.wire')!;
+    const strandEls = [...wire.querySelectorAll<SVGPathElement>('.strand')];
+    const fade = wire.querySelector<SVGLinearGradientElement>('[data-fade]')!;
+    const reveal = wire.querySelector<SVGRectElement>('[data-reveal]')!;
+    // the band's middle strands are darker, its edges fade out
+    strandEls.forEach((el, k) => {
+      const s = k / (N - 1) - 0.5;
+      el.style.strokeOpacity = String(0.22 + 0.55 * (1 - Math.abs(s) * 2) ** 1.5);
+    });
+    const rows = [...branch.querySelectorAll<HTMLButtonElement>('.row')];
+    let current = rows[0];
+    let t = 0;
+
+    const draw = () => {
+      if (narrow.matches) return;
+      const b = branch.getBoundingClientRect();
+      const r = current.getBoundingClientRect();
+      const card = panel.querySelector<HTMLElement>(".card[data-active='true']");
+      if (!card) return;
+      const c = card.getBoundingClientRect();
+      const x1 = r.right - b.left + 8, y1 = r.top - b.top + r.height / 2;
+      const x2 = c.left - b.left - 8, y2 = c.top - b.top + c.height / 2; // the card's middle, so the angle varies by row
+      if (x2 - x1 < 24) return; // mid-resize, before the layout settles
+      const dx = (x2 - x1) * 0.55;
+      const live = still.matches ? 0 : 1;
+      // spine of the ribbon: a cubic that sways a little over time
+      const c1: P = [x1 + dx, y1 + Math.sin(t * 0.7) * 10 * live];
+      const c2: P = [x2 - dx, y2 + Math.cos(t * 0.6) * 10 * live];
+      const at = (u: number): [P, P] => {
+        const v = 1 - u;
+        const p: P = [
+          v * v * v * x1 + 3 * v * v * u * c1[0] + 3 * v * u * u * c2[0] + u * u * u * x2,
+          v * v * v * y1 + 3 * v * v * u * c1[1] + 3 * v * u * u * c2[1] + u * u * u * y2,
+        ];
+        const d: P = [
+          3 * v * v * (c1[0] - x1) + 6 * v * u * (c2[0] - c1[0]) + 3 * u * u * (x2 - c2[0]),
+          3 * v * v * (c1[1] - y1) + 6 * v * u * (c2[1] - c1[1]) + 3 * u * u * (y2 - c2[1]),
+        ];
+        const l = Math.hypot(d[0], d[1]) || 1;
+        return [p, [-d[1] / l, d[0] / l]];
+      };
+      const spine = Array.from({ length: SAMPLES }, (_, i) => at(i / (SAMPLES - 1)));
+      const maxW = Math.min(46, Math.hypot(x2 - x1, y2 - y1) * 0.16);
+      strandEls.forEach((el, k) => {
+        const s = k / (N - 1) - 0.5;
+        let d = '';
+        spine.forEach(([p, n], i) => {
+          const u = i / (SAMPLES - 1);
+          const width = maxW * (0.12 + 0.88 * Math.sin(Math.PI * u) ** 0.8);
+          const twist = Math.PI * 2 * 1.35 * u + t * 0.55 * live + s * 0.5;
+          const off = width * s * 2 * Math.cos(twist) + Math.sin(twist * 2 + s * 3) * 2.5;
+          d += `${i ? 'L' : 'M'}${(p[0] + n[0] * off).toFixed(1)} ${(p[1] + n[1] * off).toFixed(1)}`;
+        });
+        el.setAttribute('d', d);
+      });
+      const minY = Math.min(y1, y2) - 80, maxY = Math.max(y1, y2) + 80;
+      reveal.setAttribute('x', String(x1 - 4)); reveal.setAttribute('y', String(minY));
+      reveal.setAttribute('width', String(x2 - x1 + 12)); reveal.setAttribute('height', String(maxY - minY));
+      fade.setAttribute('x1', String(x1)); fade.setAttribute('y1', '0');
+      fade.setAttribute('x2', String(x2)); fade.setAttribute('y2', '0');
+    };
+
+    const show = (row: HTMLButtonElement) => {
+      const key = row.dataset.key!;
+      current = row;
+      rows.forEach((r) => r.setAttribute('aria-expanded', String(r === row)));
+      panel.querySelectorAll<HTMLElement>('[data-for]').forEach((c) => {
+        const on = c.dataset.for === key;
+        c.dataset.active = String(on);
+        c.inert = !on;
+        if (on) c.removeAttribute('aria-hidden'); else c.setAttribute('aria-hidden', 'true');
+        if (!on) { // stop anything still playing in a card being put away
+          c.querySelectorAll('video').forEach((v) => v.pause());
+          c.querySelectorAll<HTMLIFrameElement>('iframe').forEach((f) => { f.src = f.src.replace('autoplay=1', 'autoplay=0'); });
+        }
+      });
+      if (narrow.matches) { row.parentElement!.append(panel); panel.classList.add('inline'); }
+      else if (panel.classList.contains('inline')) { list.after(panel); panel.classList.remove('inline'); }
+      wire.classList.remove('drawing'); void wire.getBBox(); wire.classList.add('drawing');
+      requestAnimationFrame(draw);
+    };
+
+    // swap a video thumbnail for the real player only when asked
+    branch.querySelectorAll<HTMLButtonElement>('[data-yt]').forEach((b) => b.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.className = 'card-media';
+      f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`;
+      f.title = b.dataset.title!;
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      b.replaceWith(f);
+    }));
+
+    rows.forEach((row) => row.addEventListener('click', () => {
+      if (narrow.matches && row === current && panel.classList.contains('inline')) {
+        row.setAttribute('aria-expanded', 'false');
+        panel.classList.remove('inline');
+        list.after(panel);
+        return;
+      }
+      show(row);
+      history.replaceState(null, '', `#${row.id}`);
+    }));
+
+    // the ribbon moves only while the section is on screen
+    let raf = 0;
+    const loop = () => { t += 0.012; draw(); raf = requestAnimationFrame(loop); };
+    new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf);
+      if (e.isIntersecting && !narrow.matches) { if (still.matches) draw(); else loop(); }
+    }).observe(branch);
+
+    addEventListener('resize', draw);
+    narrow.addEventListener('change', () => show(current));
+
+    const hashed = rows.find((r) => `#${r.id}` === location.hash);
+    if (narrow.matches) {
+      // on phones nothing is open until tapped, unless a link points at a row
+      rows[0].setAttribute('aria-expanded', 'false');
+      if (hashed) show(hashed);
+    } else show(hashed ?? rows[0]);
+  }
+</script>

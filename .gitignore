@@ -15,3 +15,17 @@ __pycache__/
 # Cloudflare
 .wrangler/
 node_modules/
+
+.plans/refs/
+.playwright-mcp/
+assets/generated/v2-discarded/
+
+# Astro
+dist/
+.astro/
+
+# full-size Higgsfield originals; the site serves compressed copies from src/assets and public/
+assets/generated/
+
+# local worker secrets
+.dev.vars

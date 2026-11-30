@@ -1,0 +1,134 @@
+/* hallmark: custom direction "warm paper + painted window" | signature: clay objects in 3D + impressionist city hero | genre: playful-editorial | by request: Raveo, warm blush palette (johnathanmo reference), Apple-style glass nav */
+/* critique: one family (Raveo), color comes from the paintings and the clay; quiet lists, one branching detail panel as the moment */
+/* waive 58 (hero head length): the hero line is the owner's own sentence, kept verbatim by request */
+
+@font-face {
+  font-family: 'Raveo';
+  src: url('/fonts/raveo-vf.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  /* palette: warm paper with blush light (owner's reference); the paintings and clay carry the colour */
+  --sweep: #fcf8f5;
+  --sweep-hi: #fff1ea;
+  --tile: #ffffff;
+  --ink: #1d1d1f;
+  --ink-2: #6e6b68;
+  --line: #ece4df;
+  --accent: #2c7a86;
+  --danger: #a8433a;
+  --link: #0066cc;
+  --vein: #ffffff;
+  --vein-shadow: #5a4034;
+  --ribbon: #5f5a56;
+  --mesh-near: 122 98 92;
+  --mesh-far: 214 166 152;
+  --glass: rgb(252 248 245 / 0.72);
+  --glass-edge: rgb(255 255 255 / 0.7);
+  --glass-shadow: rgb(60 40 30 / 0.12);
+  --shade: rgb(60 40 30 / 0.06);
+  --shadow-rest: rgb(60 40 30 / 0.14);
+  --shadow-lift: rgb(60 40 30 / 0.22);
+  --shadow-faint: rgb(60 40 30 / 0.1);
+  --shadow-deep: rgb(40 26 18 / 0.35);
+  --shadow-tight: rgb(0 0 0 / 0.1);
+  --wash: rgb(27 25 24 / 0.05);
+  --img-edge: oklch(0 0 0 / 0.08);
+  --scrim: rgb(30 20 15 / 0.22);
+  --clay-shadow: rgb(70 48 32 / 0.2);
+  --on-image: #ffffff;
+  --on-image-2: rgb(255 255 255 / 0.86);
+  --glass-dark: rgb(255 255 255 / 0.12);
+  --glass-dark-edge: rgb(255 255 255 / 0.32);
+  --glass-dark-hi: rgb(255 255 255 / 0.35);
+  --glass-ribs: rgb(255 255 255 / 0.07);
+  --glass-pill: rgb(255 255 255 / 0.16);
+  --text-lift: rgb(0 0 0 / 0.18);
+  --mask: #000;
+  --disabled: #b9b2ad;
+  --col-gap: clamp(48px, 8vw, 128px);
+  --section-space: clamp(104px, 12vw, 176px);
+
+  --sans: 'Raveo', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --mono: var(--sans);
+
+  --step-0: 1.0625rem;
+  --step--1: 0.875rem;
+  --step--2: 0.8125rem;
+  --step-1: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --step-hero: clamp(1.625rem, 1.05rem + 2.3vw, 2.875rem);
+  --step-section: clamp(2.5rem, 1.35rem + 4.4vw, 5rem);
+
+  --gutter: clamp(16px, 4vw, 40px);
+  --max: 1200px;
+  --r-frame: 28px;
+  --r-tile: 24px;
+  --r-media: 14px;
+
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.102, 1.085 30.7%, 1.008 39.1%, 0.98 44%, 0.975 47.6%, 0.982 53.4%, 1.001 64.6%, 1.006 72%, 1);
+
+  color-scheme: light;
+  interpolate-size: allow-keywords;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+body {
+  margin: 0;
+  background: var(--sweep);
+  color: var(--ink);
+  font: 400 var(--step-0) / 1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+/* blush light pooling at the edges of the page */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 50% at 100% 20%, var(--sweep-hi), transparent 70%),
+    radial-gradient(50% 45% at 0% 85%, var(--sweep-hi), transparent 70%);
+  pointer-events: none;
+}
+
+::selection { background: var(--ink); color: var(--sweep); }
+img, video { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+button, input, textarea { font: inherit; color: inherit; }
+h1, h2, h3 { margin: 0; font-weight: 600; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+
+.wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
+.mono { font-variant-numeric: tabular-nums; }
+.muted { color: var(--ink-2); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.section-head {
+  font-size: var(--step-section);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-weight: 650;
+  margin-block: var(--section-space) clamp(28px, 3.6vw, 48px);
+}
+
+/* shared 3D clay canvas (src/scripts/clay3d.ts): above content, below the nav, never takes clicks */
+.clay-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+
+/* the faint wireframe terrain behind the page (src/scripts/backdrop.ts) */
+.backdrop { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+/* touch: grow the invisible hit area of small controls to 44px without changing how they look */
+@media (pointer: coarse) {
+  .hit { position: relative; }
+  .hit::after { content: ''; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; }
+}

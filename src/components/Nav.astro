@@ -1,0 +1,38 @@
+<!-- Apple-style bar: full width, translucent, hairline below; contents align to the page grid -->
+<nav class="nav" aria-label="main">
+  <div class="wrap inner">
+    <a href="#top" class="name hit">andrew shin</a>
+    <span class="links">
+      <a class="hit" href="#about">about</a>
+      <a class="hit" href="#work">work</a>
+      <a class="hit" href="#off-the-clock">life</a>
+      <a class="hit" href="#say-hi">say hi</a>
+    </span>
+  </div>
+</nav>
+
+<style>
+  .nav {
+    position: fixed;
+    z-index: 20;
+    inset: 0 0 auto;
+    height: 48px;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    backdrop-filter: blur(20px) saturate(1.8);
+    border-bottom: 1px solid var(--line);
+  }
+  .inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .name { font-weight: 600; font-size: 0.9375rem; letter-spacing: -0.01em; text-decoration: none; }
+  .links { display: flex; gap: clamp(14px, 3vw, 32px); }
+  .links a {
+    font-size: 0.78125rem;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    color: var(--ink-2);
+    transition: color 150ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .links a:hover { color: var(--ink); }
+  }
+</style>

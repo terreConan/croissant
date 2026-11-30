@@ -1,0 +1,189 @@
+---
+import { getImage } from 'astro:assets';
+// impressionist paintings (generated, Higgsfield) of Bow Bridge and Torrey Pines; static by request
+import nyWide from '../assets/hero/ny-wide.jpg';
+import nyTall from '../assets/hero/ny-tall.jpg';
+import sdWide from '../assets/hero/sd-wide.jpg';
+import sdTall from '../assets/hero/sd-tall.jpg';
+
+// art direction: wide painting for landscape viewports, a vertical one for tall screens
+const art = async (wide: ImageMetadata, tall: ImageMetadata) => {
+  const sets = await Promise.all([
+    ...(['avif', 'webp'] as const).map((format) => getImage({ src: tall, format, widths: [480, 720, 1080], quality: 55 })),
+    ...(['avif', 'webp'] as const).map((format) => getImage({ src: wide, format, widths: [960, 1440, 2400], quality: 55 })),
+  ]);
+  const fallback = await getImage({ src: wide, format: 'jpg', width: 1440 });
+  return { sets, fallback };
+};
+
+const scenes = [
+  { id: 'ny', label: 'new york', alt: 'An impressionist painting of Bow Bridge in Central Park in autumn, rowboats on the lake', ...(await art(nyWide, nyTall)) },
+  { id: 'sd', label: 'san diego', alt: 'An impressionist painting of a lifeguard tower on Torrey Pines beach at sunset', ...(await art(sdWide, sdTall)) },
+];
+---
+<section class="hero wrap" id="top" data-city="ny" aria-label="intro">
+  <div class="frame">
+    {scenes.map((s, i) => (
+      <picture class="scene" data-scene={s.id}>
+        <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={s.sets[0].srcSet.attribute} sizes="calc(100vw - 32px)" />
+        <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset={s.sets[1].srcSet.attribute} sizes="calc(100vw - 32px)" />
+        <source type="image/avif" srcset={s.sets[2].srcSet.attribute} sizes="(min-width: 1280px) 1200px, calc(100vw - 32px)" />
+        <source type="image/webp" srcset={s.sets[3].srcSet.attribute} sizes="(min-width: 1280px) 1200px, calc(100vw - 32px)" />
+        <img src={s.fallback.src} alt={s.alt} width="1440" height="810"
+          loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} decoding="async" />
+      </picture>
+    ))}
+
+    <div class="caption">
+      <h1 class="line">hey! i’m andrew, and ever since watching the matrix i’ve been charmed by new things.</h1>
+      <div class="meta">
+        <p class="live mono">
+          <span data-weather></span>
+          <span class="sep" aria-hidden="true">·</span>
+          <time data-clock></time>
+        </p>
+        <div class="toggle" role="group" aria-label="city">
+          {scenes.map((s, i) => (
+            <button type="button" class="hit" data-to={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>{s.label}</button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { padding-top: 64px; }
+  .frame {
+    position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    border-radius: var(--r-frame);
+    overflow: hidden;
+    height: min(80svh, 740px);
+    min-height: 500px;
+    background: var(--line);
+  }
+  .scene { grid-area: 1 / 1; min-height: 0; transition: opacity 600ms var(--ease-out); }
+  .scene img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero[data-city='ny'] .scene[data-scene='sd'],
+  .hero[data-city='sd'] .scene[data-scene='ny'] { opacity: 0; }
+
+  /* reeded glass: blur plus fine vertical ribs, white type on top */
+  .caption {
+    grid-area: 1 / 1;
+    align-self: end;
+    justify-self: start;
+    width: min(100% - 2 * clamp(12px, 2.5vw, 28px), 680px);
+    position: relative;
+    margin: clamp(12px, 2.5vw, 28px);
+    padding: clamp(20px, 3vw, 36px) clamp(20px, 3vw, 40px);
+    border-radius: 20px;
+    color: var(--on-image);
+    background: var(--glass-dark);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4) brightness(0.92);
+    backdrop-filter: blur(18px) saturate(1.4) brightness(0.92);
+    border: 1px solid var(--glass-dark-edge);
+    box-shadow: 0 1px 0 var(--glass-dark-hi) inset;
+    overflow: hidden;
+  }
+  .caption::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, var(--glass-ribs) 0 1px, transparent 1px 7px);
+    pointer-events: none;
+  }
+  .line {
+    position: relative;
+    font-size: var(--step-hero);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    font-weight: 500;
+    max-width: 24ch;
+    text-shadow: 0 1px 12px var(--text-lift);
+  }
+  .meta {
+    position: relative;
+    margin-top: clamp(16px, 2.4vw, 28px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+  }
+  .live { display: flex; align-items: center; gap: 0.5em; margin: 0; color: var(--on-image-2); font-size: var(--step--1); }
+  .live [data-weather]:empty, .live [data-weather]:empty + .sep { display: none; }
+
+  .toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--glass-pill); }
+  .toggle button {
+    border: 0;
+    background: transparent;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: var(--step--2);
+    cursor: pointer;
+    color: var(--on-image-2);
+    transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+  }
+  .toggle button[aria-pressed='true'] { background: var(--on-image); color: var(--ink); }
+  .toggle button:focus-visible { outline-color: var(--on-image); outline-offset: 1px; border-radius: 999px; }
+
+  @media (max-width: 640px) {
+    .hero { padding-top: 64px; }
+    .frame { height: 78svh; min-height: 540px; border-radius: 22px; }
+    .caption { border-radius: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene { transition: none; }
+  }
+</style>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const zones = { ny: 'America/New_York', sd: 'America/Los_Angeles' } as const;
+  const coords = { ny: [40.71, -74.01], sd: [32.93, -117.26] } as const;
+  type City = keyof typeof zones;
+  const clock = hero.querySelector<HTMLTimeElement>('[data-clock]')!;
+  const weather = hero.querySelector<HTMLElement>('[data-weather]')!;
+  const buttons = hero.querySelectorAll<HTMLButtonElement>('[data-to]');
+  const cache: Partial<Record<City, string>> = {};
+
+  // WMO weather codes -> words (open-meteo.com/en/docs)
+  const words = (c: number) =>
+    c === 0 ? 'clear' : c <= 2 ? 'partly cloudy' : c === 3 ? 'cloudy' : c <= 48 ? 'foggy' :
+    c <= 57 ? 'drizzle' : c <= 65 ? (c <= 61 ? 'light rain' : 'rain') : c <= 67 ? 'freezing rain' :
+    c <= 77 ? 'snow' : c <= 82 ? 'showers' : c <= 86 ? 'snow showers' : 'thunderstorms';
+
+  let city: City = 'ny';
+  const tick = () => {
+    clock.textContent = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: zones[city] }).format(new Date()).toLowerCase();
+  };
+
+  async function loadWeather(c: City) {
+    if (!(c in cache)) {
+      cache[c] = '';
+      try {
+        const [lat, lon] = coords[c];
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code`);
+        cache[c] = words((await r.json()).current.weather_code);
+      } catch { /* weather is optional; leave it out */ }
+    }
+    if (c === city) weather.textContent = cache[c] ?? '';
+  }
+
+  function set(c: City) {
+    city = c;
+    hero.dataset.city = c;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.to === c)));
+    hero.querySelectorAll<HTMLElement>('.scene').forEach((el) => el.toggleAttribute('aria-hidden', el.dataset.scene !== c));
+    weather.textContent = cache[c] ?? '';
+    tick();
+    loadWeather(c);
+  }
+
+  buttons.forEach((b) => b.addEventListener('click', () => set(b.dataset.to as City)));
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  set(['America/Los_Angeles', 'America/Vancouver', 'America/Tijuana'].includes(tz) ? 'sd' : 'ny');
+  setInterval(tick, 20000);
+</script>
