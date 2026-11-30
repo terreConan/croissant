@@ -22,6 +22,8 @@
   --link: #0066cc;
   --vein: #ffffff;
   --vein-shadow: #5a4034;
+  --ribbon: #5f5a56;
+  --mesh-ink: 70 60 55;
   --glass: rgb(252 248 245 / 0.72);
   --glass-edge: rgb(255 255 255 / 0.7);
   --glass-shadow: rgb(60 40 30 / 0.12);
@@ -46,6 +48,7 @@
   --mask: #000;
   --disabled: #b9b2ad;
   --col-gap: clamp(48px, 8vw, 128px);
+  --section-space: clamp(104px, 12vw, 176px);
 
   --sans: 'Raveo', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --mono: var(--sans);
@@ -55,7 +58,7 @@
   --step--2: 0.8125rem;
   --step-1: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
   --step-hero: clamp(1.625rem, 1.05rem + 2.3vw, 2.875rem);
-  --step-section: clamp(2rem, 1.45rem + 2.2vw, 3.25rem);
+  --step-section: clamp(2.5rem, 1.35rem + 4.4vw, 5rem);
 
   --gutter: clamp(16px, 4vw, 40px);
   --max: 1200px;
@@ -111,11 +114,14 @@ p { margin: 0; text-wrap: pretty; }
 
 .section-head {
   font-size: var(--step-section);
-  line-height: 1.05;
-  letter-spacing: -0.035em;
+  line-height: 1;
+  letter-spacing: -0.045em;
   font-weight: 650;
-  margin-block: clamp(88px, 10vw, 144px) clamp(22px, 3vw, 36px);
+  margin-block: var(--section-space) clamp(28px, 3.6vw, 48px);
 }
 
 /* shared 3D clay canvas (src/scripts/clay3d.ts): above content, below the nav, never takes clicks */
 .clay-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+
+/* the faint wireframe terrain behind the page (src/scripts/backdrop.ts) */
+.backdrop { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }

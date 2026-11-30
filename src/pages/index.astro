@@ -71,6 +71,7 @@ import { stacks } from '../data/photos';
 
   <script>
     import '../scripts/clay';
+    import('../scripts/backdrop');
 
     // real 3D clay: only after the page has settled, never for reduced motion or without WebGL
     const canGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
@@ -97,14 +98,14 @@ import { stacks } from '../data/photos';
   .facts .food { display: flex; align-items: center; gap: 10px; margin-top: -6px; }
 
   /* heading on the left, rows on the right: short sections without the empty sprawl */
-  .side-by-side { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--col-gap); align-items: start; }
-  .side-by-side .rows { margin-top: clamp(72px, 9vw, 128px); }
+  /* heading and rows share a centre line; the section supplies the space above */
+  .side-by-side { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--col-gap); align-items: center; padding-top: var(--section-space); }
+  .side-by-side .section-head { margin: 0; }
 
   .strips { display: grid; gap: clamp(32px, 4vw, 48px); }
 
   @media (max-width: 899px) {
-    .side-by-side { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .side-by-side .rows { margin-top: 0; }
+    .side-by-side { grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 3.6vw, 48px); }
   }
   @media (max-width: 640px) {
     .about-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; }

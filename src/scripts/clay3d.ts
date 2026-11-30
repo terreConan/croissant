@@ -117,7 +117,7 @@ function frame(now: number) {
   let drew = false;
   let moving = false;
   for (const s of slots) {
-    if (!s.visible) continue;
+    if (!s.visible || s.el.closest("[data-active='false']")) continue; // hidden branch cards keep their 3D off
     const r = s.el.getBoundingClientRect();
     if (r.bottom < 0 || r.top > h || r.width === 0) continue;
     drew = true;

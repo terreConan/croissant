@@ -280,3 +280,49 @@ user approves.
   (src/assets/clay, public/clay3d) for revert.
 - Apple-style pass: larger, heavier section headlines; 48px nav with small links; borderless
   white cards with soft depth; Apple-blue link colour; small grey footer.
+
+## Round 6 changes (2026-11-30)
+
+- Branch wire: a bundle of 26 fine light fibres (owner's light-trail reference) that fray apart at
+  the row, cross mid-way and gather at the card; tips fade in, a few strands are softly blurred for
+  depth, two glints glide along. Deterministic layout, drifts only while on screen, static under
+  reduced motion.
+- Clay: Double Pendulums is a modern Rams-style desk toy (`icon-double-pendulum`; previous kept as
+  `icon-double-pendulum-v1`); CUTC is three friends at laptops (`icon-cutc-team`; previous
+  `icon-candlestick-chart` kept).
+- Spacing: section headlines up to 5rem with one shared `--section-space`; education and wins
+  rows centre on their headline. Reference added: kazumah1.github.io (confident display type, air).
+
+## Round 7 changes (2026-11-30)
+
+- Copy button is an icon (two squares) that cross-fades to a check; aria-label switches to "copied".
+- CSI links to https://columbiaspace.org/.
+- Wire: a twisting ribbon of ~36 dotted graphite strands (owner's second reference): narrow at both
+  ends, twists so strands pinch and fan, slow drift, reveal on select; static under reduced motion.
+- Backgrounds, switchable with `?bg=` (default `paper` until the owner picks):
+  `paper` = generated illegible newsprint at 3.5% multiply (public/bg/newsprint.webp, 84KB);
+  `mesh` = faint wireframe rolling terrain on a 2D canvas at ~15fps (src/scripts/backdrop.ts);
+  `none` = plain paper with blush light.
+- (round 7b) Ribbon now lands on the middle of the card, so its angle varies by row. Added
+  `?bg=collage` (generated broadsheet-style clipping collage, illegible text, no real mastheads,
+  5% multiply, 110KB; current default). Mesh made softer and smoother (finer grid, curved strokes,
+  lower alpha, slower drift).
+
+## Round 8 changes (2026-11-30)
+
+- Backgrounds are procedural only (no image downloads), one fixed canvas, `?bg=` switch, default
+  `mesh`: `mesh` (wireframe terrain), `particles` (dotted wave field), `topo` (static contour lines),
+  `none`. The newsprint and collage images were removed.
+- Branch: all cards share one grid cell, so the layout never resizes when switching; cards
+  cross-fade (opacity + 6px rise) instead of popping in. Inactive cards are `inert` + aria-hidden.
+  Phones still show only the active card under its row.
+- Park walk figure now has black hair (edited render + new 3D); previous kept as
+  `scene-park-walk-v1`.
+
+## Round 9 changes (2026-11-30)
+
+- Background settled: mesh only (particles/topo/collage/newsprint removed; no `?bg=` switch).
+- Logic @ Stanford card: "Practice PSET creator!" (owner's words), link logicolympiad.org, and the
+  International Logic Olympiad video (YouTube 3RK-x66EQqc) as a lite embed: thumbnail until played,
+  then youtube-nocookie.com; switching cards stops it.
+- Fix: clay in an inactive (hidden) branch card no longer renders in 3D on top of the active card.

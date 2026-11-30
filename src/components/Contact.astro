@@ -12,7 +12,10 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '1x0000000000000000
     <div class="field to">
       <span class="label">To</span>
       <span class="value">{email}</span>
-      <button type="button" class="copy" data-copy={email}>Copy</button>
+      <button type="button" class="copy" data-copy={email} aria-label="copy email address">
+        <svg class="i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="M10.5 3.5v-.5a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+        <svg class="i-done" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
     </div>
     <label class="field">
       <span class="label">From</span>
@@ -88,10 +91,16 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '1x0000000000000000
   .field:has(:user-invalid) { border-bottom-color: var(--danger); }
   .message { align-items: start; }
   .copy {
-    border: 0; background: var(--wash); border-radius: 999px; padding: 4px 12px;
-    font-size: var(--step--2); cursor: pointer; transition: background-color 150ms ease;
+    position: relative; width: 32px; height: 32px; border: 0; border-radius: 8px;
+    background: transparent; color: var(--ink-2); cursor: pointer;
+    display: grid; place-items: center; transition: background-color 150ms ease, color 150ms ease;
   }
-  .copy:focus-visible { border-radius: 999px; }
+  .copy svg { grid-area: 1 / 1; width: 16px; height: 16px; transition: opacity 300ms cubic-bezier(0.2, 0, 0, 1), scale 300ms cubic-bezier(0.2, 0, 0, 1), filter 300ms cubic-bezier(0.2, 0, 0, 1); }
+  .copy .i-done { opacity: 0; scale: 0.25; filter: blur(4px); color: var(--accent); }
+  .copy.done .i-copy { opacity: 0; scale: 0.25; filter: blur(4px); }
+  .copy.done .i-done { opacity: 1; scale: 1; filter: blur(0); }
+  .copy:focus-visible { border-radius: 8px; }
+  @media (prefers-reduced-motion: reduce) { .copy svg { transition: opacity 200ms ease; scale: 1 !important; filter: none !important; } }
   .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .send-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 18px; flex-wrap: wrap; }
   .captcha:empty { display: none; }
@@ -125,7 +134,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '1x0000000000000000
   .social svg { width: 18px; height: 18px; }
   @media (hover: hover) and (pointer: fine) {
     .social a:hover { color: var(--ink); background: var(--wash); }
-    .copy:hover { background: var(--line); }
+    .copy:hover { background: var(--wash); color: var(--ink); }
   }
   @media (max-width: 640px) {
     .field { grid-template-columns: 72px minmax(0, 1fr) auto; }
@@ -144,8 +153,9 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '1x0000000000000000
 
   copy.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(copy.dataset.copy!); } catch { return; }
-    copy.textContent = 'Copied';
-    setTimeout(() => { copy.textContent = 'Copy'; }, 1600);
+    copy.classList.add('done');
+    copy.setAttribute('aria-label', 'copied');
+    setTimeout(() => { copy.classList.remove('done'); copy.setAttribute('aria-label', 'copy email address'); }, 1600);
   });
 
   // load Turnstile only when the form is close to view

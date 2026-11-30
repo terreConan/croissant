@@ -17,6 +17,7 @@ export type Item = {
   image?: ImageMetadata;
   alt?: string;
   video?: string;
+  youtube?: { id: string; title: string };
   link?: { href: string; label: string };
 };
 
@@ -48,10 +49,13 @@ export const work: Item[] = [
     id: 'csi', name: 'Columbia Space Initiative', role: 'Navigation Lead', icon: 'icon-csi',
     line: 'AR navigation for astronauts on simulated lunar retrieval missions; routes planned around terrain and oxygen supply, built in Unity with headset hardware',
     image: csi, alt: 'Astronaut heads-up display mockup over the lunar surface',
+    link: { href: 'https://columbiaspace.org/', label: 'columbiaspace.org' },
   },
   {
     id: 'stanford', name: 'Logic @ Stanford', role: 'Fellow', icon: 'icon-stanford-tree',
-    line: 'p => q',
+    line: 'Practice PSET creator!',
+    youtube: { id: '3RK-x66EQqc', title: 'What is the International Logic Olympiad?' },
+    link: { href: 'https://www.logicolympiad.org/', label: 'logicolympiad.org' },
   },
   {
     id: 'gpt-plus', name: 'Project GPT Plus', role: 'AI Team Lead', icon: 'icon-camp-lapulapu',
@@ -74,7 +78,7 @@ export const sideQuests: Item[] = [
     link: { href: 'https://philosophydata.com/', label: 'philosophydata.com' },
   },
   {
-    id: 'cutc', name: 'Columbia Undergraduate Trading Competition', icon: 'icon-candlestick-chart',
+    id: 'cutc', name: 'Columbia Undergraduate Trading Competition', icon: 'icon-cutc-team', // previous: icon-candlestick-chart
     line: 'Algo Trading; server-side & logistics under development',
     image: cutc, alt: 'Competitors at the trading competition',
   },
