@@ -142,12 +142,14 @@ const scenes = [
 <script>
   const hero = document.querySelector<HTMLElement>('.hero')!;
   const zones = { ny: 'America/New_York', sd: 'America/Los_Angeles' } as const;
-  const coords = { ny: [40.71, -74.01], sd: [32.93, -117.26] } as const;
+  // zip code centres: 10012 (SoHo / Greenwich Village) and 92130 (Carmel Valley)
+  const coords = { ny: [40.7258, -73.9981], sd: [32.9553, -117.2241] } as const;
   type City = keyof typeof zones;
   const clock = hero.querySelector<HTMLTimeElement>('[data-clock]')!;
   const weather = hero.querySelector<HTMLElement>('[data-weather]')!;
   const buttons = hero.querySelectorAll<HTMLButtonElement>('[data-to]');
-  const cache: Partial<Record<City, string>> = {};
+  const cache: Partial<Record<City, { text: string; at: number }>> = {};
+  const FRESH = 15 * 60 * 1000; // Open-Meteo updates current conditions every 15 minutes
 
   // WMO weather codes -> words (open-meteo.com/en/docs)
   const words = (c: number) =>
@@ -161,15 +163,16 @@ const scenes = [
   };
 
   async function loadWeather(c: City) {
-    if (!(c in cache)) {
-      cache[c] = '';
+    const hit = cache[c];
+    if (!hit || Date.now() - hit.at > FRESH) {
+      cache[c] = { text: hit?.text ?? '', at: Date.now() }; // keep showing the old reading while refreshing
       try {
         const [lat, lon] = coords[c];
         const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code`);
-        cache[c] = words((await r.json()).current.weather_code);
-      } catch { /* weather is optional; leave it out */ }
+        cache[c] = { text: words((await r.json()).current.weather_code), at: Date.now() };
+      } catch { /* weather is optional; keep whatever we had */ }
     }
-    if (c === city) weather.textContent = cache[c] ?? '';
+    if (c === city) weather.textContent = cache[c]?.text ?? '';
   }
 
   function set(c: City) {
@@ -177,7 +180,7 @@ const scenes = [
     hero.dataset.city = c;
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.to === c)));
     hero.querySelectorAll<HTMLElement>('.scene').forEach((el) => el.toggleAttribute('aria-hidden', el.dataset.scene !== c));
-    weather.textContent = cache[c] ?? '';
+    weather.textContent = cache[c]?.text ?? '';
     tick();
     loadWeather(c);
   }
@@ -186,4 +189,5 @@ const scenes = [
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   set(['America/Los_Angeles', 'America/Vancouver', 'America/Tijuana'].includes(tz) ? 'sd' : 'ny');
   setInterval(tick, 20000);
+  setInterval(() => { if (!document.hidden) loadWeather(city); }, FRESH);
 </script>
