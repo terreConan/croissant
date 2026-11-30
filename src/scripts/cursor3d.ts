@@ -174,6 +174,20 @@ function frame(now: number) {
   else running = false;
 }
 
+// dev only (stripped from the build): a still of either model in its resting pose, so the image
+// fallbacks in public/cursor can be made from the real 3D render and look identical to it
+if (import.meta.env.DEV) {
+  (window as unknown as Record<string, unknown>).cursorStill = (k: Kind) => {
+    (['arrow', 'hand'] as Kind[]).forEach((m) => { models[m]!.visible = m === k; });
+    pivot.rotation.set(-0.12, 0.22, 0);
+    pivot.scale.setScalar(1);
+    renderer.render(scene, camera);
+    const url = canvas.toDataURL('image/png');
+    (['arrow', 'hand'] as Kind[]).forEach((m) => { models[m]!.visible = m === kind; });
+    return { url, ox: OX, oy: OY, dpr: renderer.getPixelRatio() };
+  };
+}
+
 Promise.all([load('arrow'), load('hand')]).then(() => {
   models.arrow!.visible = true;
   document.body.append(canvas);

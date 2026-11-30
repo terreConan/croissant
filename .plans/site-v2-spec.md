@@ -419,3 +419,19 @@ user approves.
   scrolls). Models load 150% of a screen ahead; the picture swaps out only after the first 3D draw;
   on touch the objects no longer re-render while scrolling.
 - Phone pass (390 px): no overflow, no text under 12 px, rows open inline; footer facts stack.
+
+## Round 15 (2026-11-30)
+
+- Hero first paint: an inline script (right after the paintings) picks the coast and that city's day
+  or night from the sun's position before the first paint, loads only that painting (eager, high
+  priority); the other three stay display:none until the page is idle, then preload. A painting fades
+  in only once it has loaded, so two never show half-drawn together. Each painting carries a 24 px
+  inline preview (LQIP) behind it. Day/night now always comes from the sun calculation (no flip when
+  the weather arrives).
+- The caption is now a sibling laid over the frame, so desktop layouts can move it:
+  `?layout=compact` (smaller glass caption, taller painting) and `?layout=below` (painting uncovered,
+  headline and controls under it). Phones keep the overlay.
+- Films clay loads with the page and skips the pop-in (`<Clay eager>`).
+- Cursor: image fallbacks are now stills of the 3D models in their resting pose (`clay-arrow`,
+  `clay-hand`, made with the dev-only `cursorStill()`), and the 3D cursor loads on page load with its
+  models preloaded on mouse devices, so the handover is seamless.

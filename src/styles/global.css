@@ -105,13 +105,13 @@ img, video { display: block; max-width: 100%; height: auto; }
 img { -webkit-user-drag: none; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 
-/* clay cursors (Higgsfield renders in public/cursor; the thick-*-teal pair is current, the rest are
-   earlier versions), mouse only; the 3D cursor (cursor3d.ts) replaces them where it can */
+/* clay cursors, mouse only: stills of the 3D models (cursor3d.ts) in their resting pose, so the
+   handover to the live 3D cursor is seamless; the older thick-* and *-flat images are earlier versions */
 :root { --arrow: auto; --hand: pointer; }
 @media (hover: hover) and (pointer: fine) {
   :root {
-    --arrow: image-set(url('/cursor/thick-arrow-teal.png') 1x, url('/cursor/thick-arrow-teal@2x.png') 2x) 1 0, auto;
-    --hand: image-set(url('/cursor/thick-hand-teal.png') 1x, url('/cursor/thick-hand-teal@2x.png') 2x) 9 0, pointer;
+    --arrow: image-set(url('/cursor/clay-arrow.png') 1x, url('/cursor/clay-arrow@2x.png') 2x) 2 1, auto;
+    --hand: image-set(url('/cursor/clay-hand.png') 1x, url('/cursor/clay-hand@2x.png') 2x) 16 0, pointer;
   }
   html { cursor: var(--arrow); }
   a, summary, select { cursor: var(--hand); }
