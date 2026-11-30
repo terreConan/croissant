@@ -406,3 +406,16 @@ user approves.
   (a manual popover, re-raised whenever another popup opens), so the films list no longer swaps it
   for the image cursor; scrolling under a still pointer re-checks arrow vs hand. Image fallbacks
   smaller (~20/22 px).
+
+## Round 14 (2026-11-30)
+
+- Work now goes straight to `main` (rebuild merged in; no more PRs).
+- Fix: the native cursor is hidden only once the 3D cursor has loaded and is in the top layer; a
+  failed model download or a lost GPU context leaves the image cursors in place (before, moving the
+  mouse while the models downloaded could leave no cursor at all). The lean is capped so it never
+  turns edge-on.
+- Clay 3D no longer uses a fixed overlay canvas: one offscreen renderer copies each object into a 2D
+  canvas inside its own slot, so objects scroll with the page exactly (no lag or flicker on fast
+  scrolls). Models load 150% of a screen ahead; the picture swaps out only after the first 3D draw;
+  on touch the objects no longer re-render while scrolling.
+- Phone pass (390 px): no overflow, no text under 12 px, rows open inline; footer facts stack.

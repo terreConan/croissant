@@ -137,7 +137,8 @@ p { margin: 0; text-wrap: pretty; }
 }
 
 /* shared 3D clay canvas (src/scripts/clay3d.ts): above content, below the nav, never takes clicks */
-.clay-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+/* a clay object's 3D drawing (src/scripts/clay3d.ts), laid over its picture inside the slot */
+.clay-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 /* the 3D clay cursor (src/scripts/cursor3d.ts); while it shows, the image cursors step aside */
 .cursor-3d {

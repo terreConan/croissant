@@ -1,6 +1,7 @@
-// Real-3D clay objects: one shared, fixed, click-through canvas draws every visible slot
-// with scissor viewports. The static clay image stays in the DOM as the fallback and is
-// only faded out once that slot's GLB has loaded.
+// Real-3D clay objects: one offscreen WebGL renderer draws each object, then copies it into a small
+// 2D canvas inside that object's own slot. The canvases are part of the page, so they scroll with it
+// exactly (a fixed overlay canvas lagged behind fast scrolls and flickered). The static clay image
+// stays in the DOM as the fallback and only fades out once its slot has drawn in 3D.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, HemisphereLight, DirectionalLight, Box3, Vector3,
   Group, Mesh, MeshStandardMaterial, SRGBColorSpace, ACESFilmicToneMapping,
@@ -13,19 +14,15 @@ type Spring = { x: number; v: number; to: number };
 type Slot = {
   el: HTMLElement; scene: Scene; camera: PerspectiveCamera; pivot: Group;
   spin: Spring; lift: Spring; tx: number; ty: number; visible: boolean; base: number;
+  out: HTMLCanvasElement; ctx: CanvasRenderingContext2D; drawn: boolean;
 };
 
-const canvas = document.createElement('canvas');
-canvas.className = 'clay-canvas';
-canvas.setAttribute('aria-hidden', 'true');
-document.body.append(canvas);
-
-const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
+renderer.setPixelRatio(1); // sizes below are in device pixels already
+const DPR = Math.min(devicePixelRatio, 2);
 renderer.outputColorSpace = SRGBColorSpace;
 renderer.toneMapping = ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
-renderer.setScissorTest(true);
 renderer.setClearColor(0x000000, 0);
 
 const FRONT = -Math.PI / 2;
@@ -77,9 +74,15 @@ async function mount(el: HTMLElement) {
   camera.position.set(0, 0.32, 2.5);
   camera.lookAt(0, 0, 0);
 
-  const slot: Slot = { el, scene, camera, pivot, spin: { x: 0, v: 0, to: 0 }, lift: { x: 0, v: 0, to: 0 }, tx: 0, ty: 0, visible: false, base };
+  const out = document.createElement('canvas');
+  out.className = 'clay-gl';
+  out.setAttribute('aria-hidden', 'true');
+  el.append(out);
+  const slot: Slot = {
+    el, scene, camera, pivot, spin: { x: 0, v: 0, to: 0 }, lift: { x: 0, v: 0, to: 0 }, tx: 0, ty: 0, visible: false, base,
+    out, ctx: out.getContext('2d')!, drawn: false,
+  };
   slots.push(slot);
-  el.classList.add('is-3d');
 
   // hovering the whole card (or section) spins its object once, like picking it up
   const host = el.closest<HTMLElement>('[data-clay-host]') ?? el.parentElement!;
@@ -110,22 +113,19 @@ function frame(now: number) {
   const dt = Math.min((now - last) / 1000, 1 / 30);
   last = now;
   const w = innerWidth, h = innerHeight;
-  if (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio())) renderer.setSize(w, h, false);
-  renderer.setScissor(0, 0, w, h);
-  renderer.clear();
 
   let drew = false;
   let moving = false;
   for (const s of slots) {
     if (!s.visible || s.el.closest("[data-active='false']")) continue; // hidden branch cards keep their 3D off
     const r = s.el.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > h || r.width === 0) continue;
+    if (r.bottom < -r.height || r.top > h + r.height || r.width === 0) continue;
     drew = true;
 
-    // tilt toward the cursor on desktop, follow scroll position on touch (max ~8°)
+    // tilt toward the cursor on desktop (max ~8°); on touch the objects only turn as they arrive
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const tx = fine ? Math.max(-1, Math.min(1, ((pointer.x * w) - cx) / w * 2)) : ((cy / h) - 0.5) * 0.8;
-    const ty = fine ? Math.max(-1, Math.min(1, ((pointer.y * h) - cy) / h * 2)) : ((cy / h) - 0.5) * 1.4;
+    const tx = fine ? Math.max(-1, Math.min(1, ((pointer.x * w) - cx) / w * 2)) : 0;
+    const ty = fine ? Math.max(-1, Math.min(1, ((pointer.y * h) - cy) / h * 2)) : 0;
     s.tx += (tx - s.tx) * Math.min(1, dt * 6);
     s.ty += (ty - s.ty) * Math.min(1, dt * 6);
     step(s.spin, dt, 40);
@@ -138,14 +138,21 @@ function frame(now: number) {
 
     if (Math.abs(s.spin.to - s.spin.x) > 1e-3 || Math.abs(s.spin.v) > 1e-3 || Math.abs(s.lift.to - s.lift.x) > 1e-3 ||
         Math.abs(tx - s.tx) > 1e-3 || Math.abs(ty - s.ty) > 1e-3) moving = true;
+    // draw offscreen at the slot's device-pixel size, then copy into the slot's own canvas
+    const pw = Math.round(r.width * DPR), ph = Math.round(r.height * DPR);
+    const gl = renderer.domElement;
+    if (gl.width < pw || gl.height < ph) renderer.setSize(Math.max(gl.width, pw), Math.max(gl.height, ph), false);
+    if (s.out.width !== pw || s.out.height !== ph) { s.out.width = pw; s.out.height = ph; }
     s.camera.aspect = r.width / r.height;
     s.camera.updateProjectionMatrix();
-    renderer.setViewport(r.left, h - r.bottom, r.width, r.height);
-    renderer.setScissor(r.left, h - r.bottom, r.width, r.height);
+    renderer.setViewport(0, 0, pw, ph);
+    renderer.clear();
     renderer.render(s.scene, s.camera);
+    s.ctx.clearRect(0, 0, pw, ph);
+    s.ctx.drawImage(gl, 0, gl.height - ph, pw, ph, 0, 0, pw, ph); // GL draws from the bottom-left
+    if (!s.drawn) { s.drawn = true; s.el.classList.add('is-3d'); } // swap the picture out only now
   }
-  // redraw only while something moves (spring, tilt easing) or after scroll/pointer/resize
-  canvas.style.visibility = drew ? 'visible' : 'hidden';
+  // redraw only while something moves (spring, tilt easing) or after pointer/resize
   const again = drew && (moving || dirty) && !document.hidden;
   dirty = false;
   if (again) requestAnimationFrame(frame);
@@ -153,13 +160,11 @@ function frame(now: number) {
 }
 
 addEventListener('pointermove', (e) => { pointer = { x: e.clientX / innerWidth, y: e.clientY / innerHeight }; wake(); }, { passive: true });
-addEventListener('scroll', wake, { passive: true });
+if (fine) addEventListener('scroll', wake, { passive: true }); // the tilt depends on where each object sits
 addEventListener('resize', wake);
 document.addEventListener('visibilitychange', wake);
-document.addEventListener('toggle', wake, true); // a row opening moves the rows below it
-addEventListener('transitionrun', wake); // and keeps moving them while it animates
 
-// slots inside <dialog> sheets stay static: the top layer would cover the canvas
+// clay inside <dialog> sheets (the films list) has no model: it stays a picture
 const pending = [...document.querySelectorAll<HTMLElement>('[data-clay]')].filter((el) => !el.closest('dialog'));
 const near = new IntersectionObserver((entries) => {
   for (const e of entries) {
@@ -167,5 +172,5 @@ const near = new IntersectionObserver((entries) => {
     near.unobserve(e.target);
     mount(e.target as HTMLElement).catch(() => { /* keep the static image */ });
   }
-}, { rootMargin: '50% 0px' });
+}, { rootMargin: '150% 0px' }); // well ahead, so the swap to 3D happens off screen
 pending.forEach((el) => near.observe(el));

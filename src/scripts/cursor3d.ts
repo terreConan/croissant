@@ -96,7 +96,11 @@ let px = -100, py = -100, vx = 0, vy = 0, lastMove = 0;
 const CLICKABLE = 'a[href], button:not(:disabled), [role="button"], summary, select, label[for]';
 const TEXT = 'input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]), textarea, [contenteditable="true"]';
 
+// the native cursor is only ever hidden while the 3D one is loaded, alive and on screen
+let ready = false, dead = false;
 function show(on: boolean) {
+  if (on && layered && ready && !canvas.matches(':popover-open')) canvas.showPopover();
+  on = on && ready && !dead && (!layered || canvas.matches(':popover-open'));
   if (on === shown) return;
   shown = on;
   canvas.style.opacity = on ? '1' : '0';
@@ -127,14 +131,18 @@ addEventListener('pointermove', (e) => {
   setKind(t.closest?.(CLICKABLE) ? 'hand' : 'arrow');
   // swing with the motion: lean into horizontal moves, nod with vertical ones
   const clamp = (n: number, m: number) => Math.max(-m, Math.min(m, n));
-  ry.to = clamp(vx * 0.55, 0.9);
-  rx.to = clamp(vy * 0.45, 0.7);
-  rz.to = clamp(-vx * 0.12, 0.25);
+  ry.to = clamp(vx * 0.45, 0.55); // capped so it never turns edge-on
+  rx.to = clamp(vy * 0.35, 0.45);
+  rz.to = clamp(-vx * 0.1, 0.2);
   wake();
 }, { passive: true });
 
-// gone when the pointer leaves the page (or moves onto an embedded frame)
+// gone when the pointer leaves the page (or moves onto an embedded frame) or the tab is hidden;
+// it comes back on the next move, when the pointer's position is known again
 document.addEventListener('pointerout', (e) => { if (!e.relatedTarget) show(false); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) show(false); });
+// if the GPU drops the context the canvas goes blank: hand back to the image cursors for good
+canvas.addEventListener('webglcontextlost', () => { dead = true; show(false); });
 addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { scale.to = 0.82; wake(); } });
 addEventListener('pointerup', () => { scale.to = 1; wake(); });
 document.addEventListener('toggle', (e) => {
@@ -171,5 +179,6 @@ Promise.all([load('arrow'), load('hand')]).then(() => {
   document.body.append(canvas);
   canvas.style.opacity = '0';
   if (layered) canvas.showPopover();
+  ready = true;
   wake();
 }).catch(() => { /* keep the image cursors */ });
