@@ -1,10 +1,14 @@
 ---
 import { getImage } from 'astro:assets';
-// impressionist paintings (generated, Higgsfield) of Bow Bridge and Torrey Pines; static by request
+// impressionist paintings (generated, Higgsfield) of Bow Bridge and Torrey Pines, by day and by night
 import nyWide from '../assets/hero/ny-wide.jpg';
 import nyTall from '../assets/hero/ny-tall.jpg';
 import sdWide from '../assets/hero/sd-wide.jpg';
 import sdTall from '../assets/hero/sd-tall.jpg';
+import nyWideNight from '../assets/hero/ny-wide-night.jpg';
+import nyTallNight from '../assets/hero/ny-tall-night.jpg';
+import sdWideNight from '../assets/hero/sd-wide-night.jpg';
+import sdTallNight from '../assets/hero/sd-tall-night.jpg';
 
 // art direction: wide painting for landscape viewports, a vertical one for tall screens
 const art = async (wide: ImageMetadata, tall: ImageMetadata) => {
@@ -16,21 +20,24 @@ const art = async (wide: ImageMetadata, tall: ImageMetadata) => {
   return { sets, fallback };
 };
 
+const cities = [{ id: 'ny', label: 'new york' }, { id: 'sd', label: 'san diego' }];
 const scenes = [
-  { id: 'ny', label: 'new york', alt: 'An impressionist painting of Bow Bridge in Central Park in autumn, rowboats on the lake', ...(await art(nyWide, nyTall)) },
-  { id: 'sd', label: 'san diego', alt: 'An impressionist painting of a lifeguard tower on Torrey Pines beach at sunset', ...(await art(sdWide, sdTall)) },
+  { id: 'ny', time: 'day', alt: 'An impressionist painting of Bow Bridge in Central Park in autumn, rowboats on the lake', ...(await art(nyWide, nyTall)) },
+  { id: 'ny', time: 'night', alt: 'An impressionist painting of Bow Bridge in Central Park on an autumn night, lamps reflected in the lake', ...(await art(nyWideNight, nyTallNight)) },
+  { id: 'sd', time: 'day', alt: 'An impressionist painting of a lifeguard tower on Torrey Pines beach at sunset', ...(await art(sdWide, sdTall)) },
+  { id: 'sd', time: 'night', alt: 'An impressionist painting of a lifeguard tower on Torrey Pines beach under a full moon', ...(await art(sdWideNight, sdTallNight)) },
 ];
 ---
-<section class="hero wrap" id="top" data-city="ny" aria-label="intro">
+<section class="hero wrap" id="top" data-city="ny" data-time="night" aria-label="intro">
   <div class="frame">
-    {scenes.map((s, i) => (
-      <picture class="scene" data-scene={s.id}>
+    {scenes.map((s) => (
+      <picture class="scene" data-scene={s.id} data-time={s.time}>
         <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={s.sets[0].srcSet.attribute} sizes="calc(100vw - 32px)" />
         <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset={s.sets[1].srcSet.attribute} sizes="calc(100vw - 32px)" />
         <source type="image/avif" srcset={s.sets[2].srcSet.attribute} sizes="(min-width: 1280px) 1200px, calc(100vw - 32px)" />
         <source type="image/webp" srcset={s.sets[3].srcSet.attribute} sizes="(min-width: 1280px) 1200px, calc(100vw - 32px)" />
         <img src={s.fallback.src} alt={s.alt} width="1440" height="810"
-          loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} decoding="async" />
+          loading={s.id === 'ny' && s.time === 'night' ? 'eager' : 'lazy'} fetchpriority={s.id === 'ny' && s.time === 'night' ? 'high' : 'auto'} decoding="async" />
       </picture>
     ))}
 
@@ -38,12 +45,13 @@ const scenes = [
       <h1 class="line">hey! i’m andrew, and ever since watching the matrix i’ve been charmed by new things.</h1>
       <div class="meta">
         <p class="live mono">
+          <span class="wx" data-wx aria-hidden="true"></span>
           <span data-weather></span>
           <span class="sep" aria-hidden="true">·</span>
           <time data-clock></time>
         </p>
         <div class="toggle" role="group" aria-label="city">
-          {scenes.map((s, i) => (
+          {cities.map((s, i) => (
             <button type="button" class="hit" data-to={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>{s.label}</button>
           ))}
         </div>
@@ -64,14 +72,34 @@ const scenes = [
     min-height: 500px;
     background: var(--line);
   }
-  .scene { grid-area: 1 / 1; min-height: 0; transition: opacity 600ms var(--ease-out); }
-  .scene img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .hero[data-city='ny'] .scene[data-scene='sd'],
-  .hero[data-city='sd'] .scene[data-scene='ny'] { opacity: 0; }
+  .scene { grid-area: 1 / 1; min-height: 0; opacity: 0; transition: opacity 600ms var(--ease-out); }
+  .scene img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    /* parallax: the painting sits a little oversized and drifts against the cursor (--px/--py in -1..1) */
+    scale: var(--zoom, 1);
+    translate: calc(var(--px, 0) * -1.6%) calc(var(--py, 0) * -1.6%);
+    transition: translate 900ms var(--ease-out), scale 900ms var(--ease-out);
+  }
+  .hero.parallax { --zoom: 1.05; }
+  .hero[data-city='ny'][data-time='day'] .scene[data-scene='ny'][data-time='day'],
+  .hero[data-city='ny'][data-time='night'] .scene[data-scene='ny'][data-time='night'],
+  .hero[data-city='sd'][data-time='day'] .scene[data-scene='sd'][data-time='day'],
+  .hero[data-city='sd'][data-time='night'] .scene[data-scene='sd'][data-time='night'] { opacity: 1; }
+  /* ?hero=reveal: the other time of day shows through a soft circle around the cursor */
+  .scene.lens {
+    opacity: 1;
+    z-index: 1;
+    -webkit-mask-image: radial-gradient(circle var(--lens, 0px) at var(--mx, 50%) var(--my, 50%), #000 62%, transparent 100%);
+    mask-image: radial-gradient(circle var(--lens, 0px) at var(--mx, 50%) var(--my, 50%), #000 62%, transparent 100%);
+    transition: opacity 600ms var(--ease-out), --lens 500ms var(--ease-out);
+  }
+  .hero.lit { --lens: 230px; }
+  @property --lens { syntax: '<length>'; inherits: true; initial-value: 0px; }
 
   /* reeded glass: blur plus fine vertical ribs, white type on top */
   .caption {
     grid-area: 1 / 1;
+    z-index: 2;
     align-self: end;
     justify-self: start;
     width: min(100% - 2 * clamp(12px, 2.5vw, 28px), 680px);
@@ -113,7 +141,10 @@ const scenes = [
     gap: 10px 16px;
   }
   .live { display: flex; align-items: center; gap: 0.5em; margin: 0; color: var(--on-image-2); font-size: var(--step--1); }
-  .live [data-weather]:empty, .live [data-weather]:empty + .sep { display: none; }
+  .live [data-weather]:empty, .live [data-weather]:empty + .sep, .live .wx:empty { display: none; }
+  .wx { display: inline-grid; width: 16px; height: 16px; margin-right: -0.2em; }
+  .wx :global(svg) { width: 100%; height: 100%; }
+  @media (prefers-reduced-motion: no-preference) { .wx :global(svg) { animation: wx-in 400ms var(--ease-out) both; } @keyframes wx-in { from { opacity: 0; scale: 0.8; } } }
 
   .toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--glass-pill); }
   .toggle button {
@@ -122,7 +153,7 @@ const scenes = [
     padding: 6px 14px;
     border-radius: 999px;
     font-size: var(--step--2);
-    cursor: pointer;
+    cursor: var(--hand);
     color: var(--on-image-2);
     transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
   }
@@ -135,7 +166,7 @@ const scenes = [
     .caption { border-radius: 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .scene { transition: none; }
+    .scene, .scene img { transition: none; }
   }
 </style>
 
@@ -148,7 +179,8 @@ const scenes = [
   const clock = hero.querySelector<HTMLTimeElement>('[data-clock]')!;
   const weather = hero.querySelector<HTMLElement>('[data-weather]')!;
   const buttons = hero.querySelectorAll<HTMLButtonElement>('[data-to]');
-  const cache: Partial<Record<City, { text: string; at: number }>> = {};
+  const cache: Partial<Record<City, { text: string; icon: string; day?: boolean; at: number }>> = {};
+  const wx = hero.querySelector<HTMLElement>('[data-wx]')!;
   const FRESH = 15 * 60 * 1000; // Open-Meteo updates current conditions every 15 minutes
 
   // WMO weather codes -> words (open-meteo.com/en/docs)
@@ -157,30 +189,72 @@ const scenes = [
     c <= 57 ? 'drizzle' : c <= 65 ? (c <= 61 ? 'light rain' : 'rain') : c <= 67 ? 'freezing rain' :
     c <= 77 ? 'snow' : c <= 82 ? 'showers' : c <= 86 ? 'snow showers' : 'thunderstorms';
 
+  // a small line icon per condition, in the caption's colour
+  const svg = (body: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+  const CLOUD = '<path d="M7 18h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.6A3.2 3.2 0 0 0 7 18z"/>';
+  const ICONS = {
+    sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
+    moon: svg('<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/>'),
+    partly: svg('<path d="M8.5 4.5v1.2M3.5 9.5h1.2M5 6l.9.9M13 6l-.9.9"/><path d="M6.3 11.2A3.5 3.5 0 0 1 12 8"/><path d="M9 19h8.5a3.5 3.5 0 0 0 .3-7A4.8 4.8 0 0 0 8.6 13 2.9 2.9 0 0 0 9 19z"/>'),
+    partlyNight: svg('<path d="M12.5 9.5A4.5 4.5 0 0 1 6.6 4a3.8 3.8 0 0 0 5.9 5.5z"/><path d="M9 19h8.5a3.5 3.5 0 0 0 .3-7A4.8 4.8 0 0 0 8.6 13 2.9 2.9 0 0 0 9 19z"/>'),
+    cloud: svg(CLOUD),
+    fog: svg('<path d="M4 9h16M6 13h12M4 17h16"/>'),
+    rain: svg(CLOUD.replace('18h10', '15h10').replace('0 0 7 18', '0 0 7 15') + '<path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>'),
+    snow: svg(CLOUD.replace('18h10', '15h10').replace('0 0 7 18', '0 0 7 15') + '<path d="M9 19h.01M13 20h.01M17 19h.01"/>'),
+    storm: svg(CLOUD.replace('18h10', '15h10').replace('0 0 7 18', '0 0 7 15') + '<path d="M13 16l-2.5 3.5h3L11 23"/>'),
+  };
+  const icon = (c: number, day: boolean) =>
+    c === 0 ? (day ? ICONS.sun : ICONS.moon) : c <= 2 ? (day ? ICONS.partly : ICONS.partlyNight) : c === 3 ? ICONS.cloud :
+    c <= 48 ? ICONS.fog : c <= 67 || (c >= 80 && c <= 82) ? ICONS.rain : c <= 86 ? ICONS.snow : ICONS.storm;
+
   let city: City = 'ny';
   const tick = () => {
+    paint();
     clock.textContent = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: zones[city] }).format(new Date()).toLowerCase();
   };
 
   async function loadWeather(c: City) {
     const hit = cache[c];
     if (!hit || Date.now() - hit.at > FRESH) {
-      cache[c] = { text: hit?.text ?? '', at: Date.now() }; // keep showing the old reading while refreshing
+      cache[c] = { ...hit, text: hit?.text ?? '', icon: hit?.icon ?? '', at: Date.now() }; // keep the old reading while refreshing
       try {
         const [lat, lon] = coords[c];
-        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code`);
-        cache[c] = { text: words((await r.json()).current.weather_code), at: Date.now() };
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,is_day`);
+        const now = (await r.json()).current;
+        cache[c] = { text: words(now.weather_code), icon: icon(now.weather_code, now.is_day === 1), day: now.is_day === 1, at: Date.now() };
       } catch { /* weather is optional; keep whatever we had */ }
     }
-    if (c === city) weather.textContent = cache[c]?.text ?? '';
+    if (c === city) show(c);
+  }
+  // follows each city's real day and night (Open-Meteo's is_day once we have it, local hour until then);
+  // ?time=day|night forces one
+  const params = new URLSearchParams(location.search);
+  const mode = params.get('time');
+  const fine = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches;
+  const reveal = fine && params.get('hero') === 'reveal';
+  const isDay = (c: City) => mode === 'day' || (mode !== 'night' &&
+    (cache[c]?.day ?? (+new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: zones[c] }).format(new Date()) - 7 + 24) % 24 < 10));
+  const scenes = hero.querySelectorAll<HTMLElement>('.scene');
+  function paint() {
+    const t = isDay(city) ? 'day' : 'night';
+    hero.dataset.time = t;
+    scenes.forEach((el) => {
+      el.toggleAttribute('aria-hidden', !(el.dataset.scene === city && el.dataset.time === t));
+      el.classList.toggle('lens', reveal && el.dataset.scene === city && el.dataset.time !== t);
+    });
+  }
+
+  function show(c: City) {
+    paint();
+    weather.textContent = cache[c]?.text ?? '';
+    if (wx.dataset.icon !== cache[c]?.icon) { wx.innerHTML = cache[c]?.icon ?? ''; wx.dataset.icon = cache[c]?.icon ?? ''; }
   }
 
   function set(c: City) {
     city = c;
     hero.dataset.city = c;
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.to === c)));
-    hero.querySelectorAll<HTMLElement>('.scene').forEach((el) => el.toggleAttribute('aria-hidden', el.dataset.scene !== c));
-    weather.textContent = cache[c]?.text ?? '';
+    show(c);
     tick();
     loadWeather(c);
   }
@@ -190,4 +264,32 @@ const scenes = [
   set(['America/Los_Angeles', 'America/Vancouver', 'America/Tijuana'].includes(tz) ? 'sd' : 'ny');
   setInterval(tick, 20000);
   setInterval(() => { if (!document.hidden) loadWeather(city); }, FRESH);
+
+  // desktop only: the painting drifts against the cursor; with ?hero=reveal the other time of day
+  // shows through a soft lens around it. Nothing moves under reduced motion or on touch.
+  const frame = hero.querySelector<HTMLElement>('.frame')!;
+  if (fine) {
+    hero.classList.add('parallax');
+    let raf = 0;
+    frame.addEventListener('pointermove', (e) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = frame.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        hero.style.setProperty('--px', (x * 2 - 1).toFixed(3));
+        hero.style.setProperty('--py', (y * 2 - 1).toFixed(3));
+        if (reveal) {
+          hero.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(0)}px`);
+          hero.style.setProperty('--my', `${(e.clientY - r.top).toFixed(0)}px`);
+          hero.classList.add('lit');
+        }
+      });
+    });
+    frame.addEventListener('pointerleave', () => {
+      cancelAnimationFrame(raf);
+      hero.style.setProperty('--px', '0');
+      hero.style.setProperty('--py', '0');
+      hero.classList.remove('lit');
+    });
+  }
 </script>

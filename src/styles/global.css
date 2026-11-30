@@ -101,7 +101,22 @@ body::before {
 
 ::selection { background: var(--ink); color: var(--sweep); }
 img, video { display: block; max-width: 100%; height: auto; }
+/* images stay put: no dragging the paintings or photos off into a new tab */
+img { -webkit-user-drag: none; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+
+/* clay cursors (Higgsfield renders in public/cursor; the thick-*-teal pair is current, the rest are
+   earlier versions), mouse only; the 3D cursor (cursor3d.ts) replaces them where it can */
+:root { --arrow: auto; --hand: pointer; }
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --arrow: image-set(url('/cursor/thick-arrow-teal.png') 1x, url('/cursor/thick-arrow-teal@2x.png') 2x) 1 0, auto;
+    --hand: image-set(url('/cursor/thick-hand-teal.png') 1x, url('/cursor/thick-hand-teal@2x.png') 2x) 11 0, pointer;
+  }
+  html { cursor: var(--arrow); }
+  a, summary, select { cursor: var(--hand); }
+  input, textarea { cursor: text; }
+}
 button, input, textarea { font: inherit; color: inherit; }
 h1, h2, h3 { margin: 0; font-weight: 600; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
@@ -123,6 +138,13 @@ p { margin: 0; text-wrap: pretty; }
 
 /* shared 3D clay canvas (src/scripts/clay3d.ts): above content, below the nav, never takes clicks */
 .clay-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+
+/* the 3D clay cursor (src/scripts/cursor3d.ts); while it shows, the image cursors step aside */
+.cursor-3d {
+  position: fixed; left: 0; top: 0; width: 88px; height: 88px; z-index: 2147483647;
+  pointer-events: none; will-change: transform; transition: opacity 120ms ease;
+}
+html.has-cursor-3d { --arrow: none; --hand: none; }
 
 /* the faint wireframe terrain behind the page (src/scripts/backdrop.ts) */
 .backdrop { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }

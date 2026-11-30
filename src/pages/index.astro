@@ -6,6 +6,7 @@ import Row from '../components/Row.astro';
 import Branch from '../components/Branch.astro';
 import Strip from '../components/Strip.astro';
 import Contact from '../components/Contact.astro';
+import Films from '../components/Films.astro';
 import Clay from '../components/Clay.astro';
 import { education, work, sideQuests, wins } from '../data/work';
 import { stacks } from '../data/photos';
@@ -21,7 +22,9 @@ import { stacks } from '../data/photos';
   <link rel="icon" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="preload" href="/fonts/raveo-vf.woff2" as="font" type="font/woff2" crossorigin />
-  <script is:inline>document.documentElement.classList.add('js')</script>
+  <script is:inline>
+    document.documentElement.classList.add('js');
+  </script>
 </head>
 <body>
   <Nav />
@@ -31,9 +34,10 @@ import { stacks } from '../data/photos';
     <section class="about wrap" id="about" aria-labelledby="about-h">
       <h2 class="section-head" id="about-h">about</h2>
       <div class="about-grid" data-clay-host>
-        <p class="about-text">i like the movie <em>serendipity</em>: it’s pretty boggling (and invaluable in a way) to think that the tiniest changes in the past could have meant such a varying future. so i enjoy going out to cafes on a whim, stargazing in the park, or yapping with friends at nighttime.</p>
+        <p class="about-text">i like the movie <em><button type="button" class="film-link" popovertarget="films">serendipity</button></em>: it’s pretty boggling (and invaluable in a way) to think that the tiniest changes in the past could have meant such a varying future. so i enjoy going out to cafes on a whim, stargazing in the park, or yapping with friends at nighttime.</p>
         <Clay name="scene-park-walk" size={240} /> {/* previous: scene-park-night */}
       </div>
+      <Films />
       <dl class="facts">
         <div><dt>nostalgic for</dt><dd>san diego, south korea</dd></div>
         <div><dt>exploring the nooks &amp; crannies of</dt><dd>nyc</dd></div>
@@ -71,6 +75,8 @@ import { stacks } from '../data/photos';
 
   <script>
     import '../scripts/clay';
+    // Firefox ignores -webkit-user-drag, so stop image drags here too
+    addEventListener('dragstart', (e) => { if (e.target instanceof HTMLImageElement) e.preventDefault(); });
 
     // real 3D clay: only after the page has settled, never for reduced motion or without WebGL
     const canGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
@@ -86,7 +92,12 @@ import { stacks } from '../data/photos';
       const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); idle(start); } }, { rootMargin: '300px 0px' });
       document.querySelectorAll('[data-clay]').forEach((el) => io.observe(el));
     };
-    const settle = () => { idle(back); soon(); };
+    // the 3D clay cursor: mouse only, after the page settles (three.js loads with it)
+    const cursor = () => {
+      if (!matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches || !canGL()) return;
+      import('../scripts/cursor3d');
+    };
+    const settle = () => { idle(back); soon(); idle(cursor); };
     if (document.readyState === 'complete') settle(); else addEventListener('load', settle, { once: true });
   </script>
 </body>
@@ -95,7 +106,14 @@ import { stacks } from '../data/photos';
 <style>
   .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--col-gap); align-items: center; }
   .about-text { font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); line-height: 1.38; letter-spacing: -0.015em; max-width: 34ch; }
-  .about-text em { font-style: normal; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  .about-text em { font-style: normal; }
+  /* serendipity opens the films list */
+  .film-link {
+    font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: var(--hand);
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em;
+    transition: text-decoration-color 150ms var(--ease-out), color 150ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) { .film-link:hover { color: var(--accent); } }
   .facts {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
     margin: clamp(32px, 5vw, 56px) 0 0; padding-top: 20px; border-top: 1px solid var(--line);

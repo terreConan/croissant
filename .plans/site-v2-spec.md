@@ -347,3 +347,58 @@ user approves.
   crashes → logged + "something broke on my end"); observability logs are on.
 - Favicon and apple-touch icon are a Columbia-blue clay "A". Mesh colour runs taupe-rose (near) to
   blush (far) with depth-graded opacity.
+
+## Round 10 (2026-11-30): interaction pass
+
+- Background: drifts faster (~20 fps, t += 0.045) and swells toward the cursor (gaussian lift, radius
+  170 px, brighter under the pointer). Two versions to compare: mesh (default) and `?bg=particles`.
+  Phones and reduced motion draw it once, still.
+- Hero: night paintings of both scenes (same compositions). The painting follows the city's real day
+  or night (Open-Meteo `is_day`, local hour until it arrives; `?time=day|night` forces one).
+  Desktop: gentle cursor parallax. `?hero=reveal` adds a soft lens that shows the other time of day
+  around the cursor. Nothing moves on touch or under reduced motion.
+- Weather line gets a small line icon (sun/moon, partly, cloud, fog, rain, snow, storm).
+- ACSL win uses a clay ACSL logo (`icon-acsl`, previous `icon-medal`); a clay waving hand sits next
+  to "say hi". Both have 3D models.
+
+- Decided: mesh only, at the faster pace, with no cursor swell (particles and the `?bg=` switch removed).
+- Decided: the hero opens on the night paintings. `?time=day` shows the day ones, `?time=auto` follows
+  each city's real day and night. The reveal lens (`?hero=reveal`, showing day through night) stays
+  opt-in while the user decides.
+- Clay cursors (Higgsfield): a cream arrow with a charcoal rim and a pointing clay hand with the blue
+  cuff for links and buttons, 28/30 px with 2x copies in `public/cursor/`, mouse only.
+
+## Round 11 (2026-11-30)
+
+- Hero follows each city's real day and night by default (`?time=day|night` forces one; the night
+  painting is the server-rendered first paint).
+- Images can't be dragged off the page (`-webkit-user-drag: none` plus a dragstart guard for Firefox).
+- Cursors redone in tangerine-orange clay with more volume and a baked soft shadow; the pointing hand
+  (orange cuff) stays for links and buttons. The first pair is kept as `public/cursor/*-flat*.png`.
+- "serendipity" in the about text opens a films list (native popover, `src/data/films.ts`, the user's
+  order and wording) with a clay clapperboard-and-popcorn (`icon-films`, static: clay3d skips dialogs).
+
+## Round 12 (2026-11-30)
+
+- Cursors redone as solid 3D clay with no outline (the dark rim read as a flat sticker): arrow in
+  four colours to compare (`?cursor=cream|teal|ink`, tangerine by default) and a matching 3D pointing
+  hand with an orange cuff. Earlier versions kept: `arrow.png`, `hand-v2*.png`, `*-flat*.png`.
+- github / linkedin / instagram moved from the footer to labelled pills right under "say hi".
+- Follow-up: social links back to plain icons (position under "say hi" kept). Cursors redone again as
+  thick extruded clay (visible side walls, stronger shading), exported at ~34 px with a contrast lift;
+  orange pair by default, `?cursor=teal` for the teal pair (arrow and hand cuff match). Cream and ink
+  dropped.
+
+## Round 13 (2026-11-30)
+
+- Real 3D clay cursor (`src/scripts/cursor3d.ts`): GLBs from the thick renders (Tripo, ~40–50 KB
+  each) drawn on a 72 px transparent canvas pinned to the pointer, orthographic, hotspot at the
+  origin so it swings around its tip with the motion, squishes on press, and pops into the pointing
+  hand over anything clickable. Arrow ~22 px, hand ~24 px. Mouse + motion + WebGL only, loaded after
+  the page settles; it steps aside over text fields, while a popover is open, and off the window, and
+  the smaller image cursors (~24 px) take over then and for everyone else. Orange by default,
+  `?cursor=teal` for teal.
+- Mesh now redraws every frame with clock-based time (same pace), instead of ~20 fps steps.
+- Social icons: ink (not grey), 20 px glyphs aligned to the heading's left edge, teal on hover.
+- Follow-up: teal chosen. The 3D cursor is now teal only and larger (arrow ~28 px, hand ~31 px, on
+  an 88 px canvas); image fallbacks ~27/28 px; the `?cursor=` switch and orange files are gone.

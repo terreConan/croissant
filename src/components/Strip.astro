@@ -34,13 +34,13 @@ const { stack } = Astro.props;
   .cap { color: var(--ink-2); font-size: var(--step--1); }
   .controls { display: flex; gap: 6px; align-self: center; }
   .controls button {
-    width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); cursor: pointer;
+    width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); cursor: var(--hand);
     display: grid; place-items: center; color: var(--ink); background: var(--tile);
     transition: background-color 150ms ease, scale 150ms ease-out, opacity 150ms ease;
   }
   .controls button svg { width: 14px; }
   .controls button:focus-visible { border-radius: 50%; }
-  .controls button:disabled { color: var(--disabled); background: transparent; border-color: var(--line); cursor: default; }
+  .controls button:disabled { color: var(--disabled); background: transparent; border-color: var(--line); cursor: var(--arrow); }
   @media (hover: hover) and (pointer: fine) { .controls button:not(:disabled):hover { background: var(--sweep-hi); } }
   @media (prefers-reduced-motion: no-preference) { .controls button:not(:disabled):active { scale: 0.96; } }
 

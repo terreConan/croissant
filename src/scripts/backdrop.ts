@@ -1,6 +1,5 @@
-// The page background: a faint wireframe of rolling terrain on one fixed 2D canvas (nothing to
-// download). Drifts slowly at a low frame rate on desktop; on phones and under reduced motion it is
-// drawn once and stays still (battery, and it is barely visible there anyway).
+// The page background: a faint rolling wireframe terrain on one fixed 2D canvas (nothing to download).
+// On desktop it drifts slowly; on phones and under reduced motion it is drawn once.
 const canvas = document.createElement('canvas');
 canvas.className = 'backdrop';
 canvas.setAttribute('aria-hidden', 'true');
@@ -25,12 +24,11 @@ const size = () => {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 };
 
-// rolling hills
 const wave = (x: number, z: number) =>
   Math.sin(x * 1.7 + t * 0.3) * 0.6 + Math.sin(z * 2.6 - t * 0.2 + x * 1.1) * 0.7 +
   Math.cos((x - z) * 1.3 + t * 0.15) * 0.4;
 
-type Pt = [number, number, number]; // screen x, screen y, depth 0..1
+type Pt = [number, number]; // screen x, screen y
 function terrain(cols: number, rows: number): Pt[][] {
   const horizon = h * 0.42;
   const out: Pt[][] = [];
@@ -40,15 +38,15 @@ function terrain(cols: number, rows: number): Pt[][] {
     const row: Pt[] = [];
     for (let c = 0; c <= cols; c++) {
       const x = (c / cols) * 2 - 1;
-      const y = wave(x * 1.6, z * 1.8);
-      row.push([w / 2 + (x * w * 1.5) / d, horizon + (h * 0.7) / d - (y * h * 0.42) / d, z]);
+      row.push([w / 2 + (x * w * 1.5) / d, horizon + (h * 0.7) / d - (wave(x * 1.6, z * 1.8) * h * 0.42) / d]);
     }
     out.push(row);
   }
   return out;
 }
 
-function drawMesh() {
+function draw() {
+  ctx.clearRect(0, 0, w, h);
   const pts = terrain(72, 32);
   ctx.lineWidth = 0.6;
   ctx.lineJoin = 'round';
@@ -67,17 +65,22 @@ function drawMesh() {
   pts.forEach((row, r) => stroke(row, r / (pts.length - 1)));
   for (let c = 0; c < pts[0].length; c++) {
     const col = pts.map((row) => row[c]);
+    // columns in short spans so each fades with its own depth
     for (let r = 0; r < col.length - 1; r += 4) stroke(col.slice(r, r + 5), r / (col.length - 1));
   }
 }
 
-const draw = () => { ctx.clearRect(0, 0, w, h); drawMesh(); };
-
+// every frame, with time from the clock (same pace as before: 0.9 units a second), so it glides
 function loop(now: number) {
-  if (!document.hidden && now - last > 80) { t += 0.04; last = now; draw(); } // ~12 fps, slow drift
+  if (!document.hidden) {
+    t += Math.min(now - (last || now), 100) * 0.0009;
+    draw();
+  }
+  last = now;
   requestAnimationFrame(loop);
 }
 
 size();
 addEventListener('resize', () => { size(); draw(); });
-if (still.matches) draw(); else requestAnimationFrame(loop);
+if (still.matches) draw();
+else requestAnimationFrame(loop);
