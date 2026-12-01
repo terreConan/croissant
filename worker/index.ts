@@ -84,6 +84,33 @@ async function hi(req: Request, env: Env) {
   return json({ ok: true });
 }
 
+// Videos in byte ranges: iPhones and Safari only play a video when the server can send it in pieces
+// (they ask for bytes=0-1 first), and the static asset store answers with the whole file, without
+// even its length, so ranges are cut here. Reading the file whole is fine at these sizes (~16 MB).
+async function ranged(req: Request, env: Env) {
+  const range = req.method === 'GET' ? req.headers.get('range') : null;
+  const m = range && /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+  if (!m || (!m[1] && !m[2])) {
+    const res = await env.ASSETS.fetch(req);
+    const headers = new Headers(res.headers);
+    headers.set('accept-ranges', 'bytes');
+    return new Response(res.body, { status: res.status, headers });
+  }
+  const res = await env.ASSETS.fetch(new Request(req.url, { headers: { accept: req.headers.get('accept') ?? '*/*' } }));
+  if (res.status !== 200) return res;
+  const file = await res.arrayBuffer();
+  const size = file.byteLength;
+  const start = m[1] ? Number(m[1]) : Math.max(size - Number(m[2]), 0); // "bytes=-500" is the last 500
+  const end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (start > end || start >= size) {
+    return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}`, 'accept-ranges': 'bytes' } });
+  }
+  const headers = new Headers(res.headers);
+  headers.set('accept-ranges', 'bytes');
+  headers.set('content-range', `bytes ${start}-${end}/${size}`);
+  return new Response(file.slice(start, end + 1), { status: 206, headers });
+}
+
 export default {
   async fetch(req: Request, env: Env) {
     const url = new URL(req.url);
@@ -96,6 +123,7 @@ export default {
         return json({ error: 'something broke on my end' }, 500);
       }
     }
+    if (url.pathname.startsWith('/work/')) return ranged(req, env);
     return env.ASSETS.fetch(req);
   },
 };

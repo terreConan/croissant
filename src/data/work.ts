@@ -34,20 +34,21 @@ export const wins: Item[] = [
 
 export const work: Item[] = [
   {
-    id: 'inpho', name: 'InPhO', role: 'Research Assistant', icon: 'icon-inpho-sep',
+    // ML in the roles and the Space Initiative line: the user's words (2026-12-01)
+    id: 'inpho', name: 'InPhO', role: 'ML Research Assistant', icon: 'icon-inpho-sep',
     line: 'Restored in the Stanford Encyclopedia of Philosophy for 300,000 weekly readers; incoming P&D Journal for a study on AI substitution for human judgment',
     image: inpho, alt: 'The InPhO Project home page',
     link: { href: 'https://www.inphoproject.org/', label: 'inphoproject.org' },
   },
   {
-    id: 'brown', name: 'Brown University', role: 'Student Researcher', icon: 'icon-brown',
+    id: 'brown', name: 'Brown University', role: 'Student ML Researcher', icon: 'icon-brown',
     line: '1st place in Computer Science and Systems Software at the 71st GSDSEF',
     image: harmonization, alt: 'Research poster: Harmonizing Human Attention and Deep Neural Networks',
     link: { href: '/work/harmonization.pdf', label: 'the poster (pdf)' },
   },
   {
     id: 'csi', name: 'Columbia Space Initiative', role: 'Navigation Lead', icon: 'icon-csi',
-    line: 'AR navigation for astronauts on simulated lunar retrieval missions; routes planned around terrain and oxygen supply, built in Unity with headset hardware',
+    line: 'AR navigation for astronauts on simulated lunar retrieval missions; ML routes planned around terrain and oxygen supply, built in Unity with headset hardware',
     image: csi, alt: 'Astronaut heads-up display over the lunar surface: suit readings, an EVA timer, a traverse map, and arrows leading to the next point of interest',
     link: { href: 'https://columbiaspace.org/', label: 'columbiaspace.org' },
   },

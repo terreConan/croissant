@@ -303,7 +303,6 @@ const strands = 36;
       f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`;
       f.title = b.dataset.title!;
       f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      f.allowFullscreen = true;
       b.replaceWith(f);
     }));
 

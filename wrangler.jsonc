@@ -8,7 +8,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/work/*"] // /work: videos need byte ranges (worker/index.ts)
   },
   // say-hi mail: Email Routing must be on for andrshin.com and MAIL_TO verified as a destination
   "send_email": [{ "name": "MAIL", "destination_address": "andrew.shin@columbia.edu" }],
