@@ -94,6 +94,9 @@ let shown = false;
 let px = -100, py = -100, vx = 0, vy = 0, lastMove = 0;
 
 const CLICKABLE = 'a[href], button:not(:disabled), [role="button"], summary, select, label[for]';
+// players draw their own controls and cursor (a YouTube frame takes the pointer's events outright),
+// so over them the 3D cursor steps aside instead of freezing at the edge or doubling up
+const MEDIA = 'video, iframe';
 const TEXT = 'input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]), textarea, [contenteditable="true"]';
 
 // the native cursor is only ever hidden while the 3D one is loaded, alive and on screen
@@ -127,7 +130,7 @@ addEventListener('pointermove', (e) => {
   px = e.clientX; py = e.clientY;
   canvas.style.transform = `translate3d(${px - OX}px, ${py - OY}px, 0)`;
   const t = e.target as Element;
-  show(!t.closest?.(TEXT) && (layered || !document.querySelector(':popover-open')));
+  show(!t.closest?.(TEXT) && !t.closest?.(MEDIA) && (layered || !document.querySelector(':popover-open')));
   setKind(t.closest?.(CLICKABLE) ? 'hand' : 'arrow');
   // swing with the motion: lean into horizontal moves, nod with vertical ones
   const clamp = (n: number, m: number) => Math.max(-m, Math.min(m, n));
@@ -141,6 +144,8 @@ addEventListener('pointermove', (e) => {
 // it comes back on the next move, when the pointer's position is known again
 document.addEventListener('pointerout', (e) => { if (!e.relatedTarget) show(false); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) show(false); });
+document.addEventListener('pointerover', (e) => { if ((e.target as Element).closest?.(MEDIA)) show(false); });
+addEventListener('blur', () => show(false)); // focus went into an embedded frame (or another window)
 // if the GPU drops the context the canvas goes blank: hand back to the image cursors for good
 canvas.addEventListener('webglcontextlost', () => { dead = true; show(false); });
 addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { scale.to = 0.82; wake(); } });

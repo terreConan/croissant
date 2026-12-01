@@ -48,14 +48,16 @@ const strands = 36;
   <div class="panel" id={panelId} role="region" aria-live="polite" aria-label={`${id} details`}>
     {items.map((item, i) => (
       <article class="card" data-for={item.id} data-active={i === 0 ? 'true' : 'false'} inert={i !== 0} aria-hidden={i !== 0 ? 'true' : undefined}>
+        <span class="card-num" aria-hidden="true">{String(i + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</span>
         <h3 class="card-name">{item.name}</h3>
-        {item.role && <p class="card-role">{item.role}</p>}
-        <p class:list={['card-line', { proof: !item.image && !item.youtube }]}>{item.line}</p>
+        {item.role && <p class="card-role" data-label="role">{item.role}</p>}
+        <p class="card-line" data-label="what">{item.line}</p>
         {item.link && (
           <a class="card-link" href={item.link.href} target="_blank" rel="noopener">
             {item.link.label}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6.5 5H11v4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </a>
         )}
+        <div class="mount">
         {item.youtube ? (
           // lite embed: a thumbnail until played, then YouTube's privacy-enhanced player
           <button type="button" class="yt card-media" data-yt={item.youtube.id} data-title={item.youtube.title} aria-label={`play video: ${item.youtube.title}`}>
@@ -69,12 +71,14 @@ const strands = 36;
         ) : item.image ? (
           item.link
             ? <a class="media-link" href={item.link.href} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-                <Image class="card-media" src={item.image} alt="" widths={[480, 720, 1080]} sizes="(min-width: 960px) 600px, calc(100vw - 32px)" formats={['avif', 'webp']} loading="lazy" />
+                <Image class="card-media" src={item.image} alt="" widths={[480, 720, 1200, 1600]} sizes="(min-width: 960px) 600px, calc(100vw - 32px)" formats={['avif', 'webp']} loading="lazy" />
               </a>
-            : <Image class="card-media" src={item.image} alt={item.alt ?? ''} widths={[480, 720, 1080]} sizes="(min-width: 960px) 600px, calc(100vw - 32px)" formats={['avif', 'webp']} loading="lazy" />
+            : <Image class="card-media" src={item.image} alt={item.alt ?? ''} widths={[480, 720, 1200, 1600]} sizes="(min-width: 960px) 600px, calc(100vw - 32px)" formats={['avif', 'webp']} loading="lazy" />
         ) : (
           <div class="card-clay"><Clay name={item.icon} size={150} /></div>
         )}
+        </div>
+        <span class="card-obj"><Clay name={item.icon} size={104} /></span>
       </article>
     ))}
   </div>
@@ -125,46 +129,57 @@ const strands = 36;
      switching cards never resizes or re-centres anything, it only cross-fades */
   .panel { display: grid; justify-items: center; align-items: start; } /* titles stay put as cards switch */
   .panel > .card { grid-area: 1 / 1; }
-  /* a case-study plate, not a floating tile: title and link on one line, the result in full ink,
-     then the work itself, large */
+  /* a spec sheet: counter, name, labelled lines and the clay object beside them, then the work itself, large */
   .card {
     width: 100%;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-content: start;
   }
-  .card > * { grid-column: 1 / -1; }
+  .card > :global(*) { grid-column: 1; } /* global: the YouTube player is added later, without Astro's scope */
   .card[data-active='false'] { opacity: 0; visibility: hidden; translate: 0 6px; }
   .card { transition: opacity 320ms var(--ease-out), translate 320ms var(--ease-out), visibility 0s linear 320ms; }
   .card[data-active='true'] { transition-delay: 60ms, 60ms, 0s; }
   @media (prefers-reduced-motion: reduce) { .card { translate: none !important; transition: opacity 200ms ease, visibility 0s linear 200ms; } }
+  /* fixed rows, so a card without a role keeps the same rhythm */
+  .card .card-num { grid-row: 1; }
+  .card .card-name { grid-row: 2; }
+  .card .card-role { grid-row: 3; }
+  .card .card-line { grid-row: 4; }
+  .card .card-link { grid-row: 5; }
+  .card .card-obj { grid-row: 1 / 6; grid-column: 2; align-self: center; margin-left: 24px; }
+  .card .mount { grid-row: 6; grid-column: 1 / -1; }
+
+  .card-num { font-size: var(--step--2); color: var(--ink-2); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; margin-bottom: 10px; }
   .card-name { font-size: clamp(1.5rem, 1.15rem + 1vw, 2rem); line-height: 1.1; letter-spacing: -0.035em; font-weight: 650; }
-  /* name and link share the first line */
-  .card .card-name { grid-column: 1; grid-row: 1; align-self: baseline; }
-  .card .card-link { grid-column: 2; grid-row: 1; }
-  .card-role { color: var(--ink-2); font-size: var(--step--1); margin-top: 6px; }
-  .card-line { color: var(--ink); font-size: var(--step-0); line-height: 1.5; letter-spacing: -0.005em; margin-top: 16px; max-width: 50ch; }
-  .card-line.proof { font-size: 1.5rem; letter-spacing: -0.01em; }
+  .card-role, .card-line {
+    display: grid; grid-template-columns: 64px minmax(0, 1fr);
+    padding-top: 14px; font-size: 0.9375rem; line-height: 1.5; color: var(--ink); max-width: 56ch;
+  }
+  .card-role { margin-top: 6px; }
+  .card-role::before, .card-line::before { content: attr(data-label); color: var(--ink-2); }
   .card-link {
-    align-self: baseline;
-    display: inline-flex; align-items: center; gap: 4px;
-    color: var(--ink-2); font-size: var(--step--1); text-decoration: none;
-    transition: color 150ms ease;
+    justify-self: start; display: inline-flex; align-items: center; gap: 4px; margin-top: 14px;
+    color: var(--ink); font-size: var(--step--1);
+    text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.3em;
+    transition: text-decoration-color 150ms ease;
   }
   .card-link svg { width: 12px; transition: translate 200ms var(--ease-out); }
   @media (hover: hover) and (pointer: fine) {
-    .card-link:hover { color: var(--ink); }
+    .card-link:hover { text-decoration-color: currentColor; }
     .card-link:hover svg { translate: 1px -1px; }
   }
+  .mount { position: relative; margin-top: 26px; }
   .card :global(.card-media) {
-    width: 100%; height: auto; margin-top: 24px;
+    display: block; width: 100%; height: auto;
     border-radius: 12px; outline: 1px solid var(--img-edge); outline-offset: -1px;
     box-shadow: 0 1px 2px var(--shade), 0 30px 60px -34px var(--shadow-lift);
   }
   .media-link { display: block; border-radius: 12px; }
   .card-clay { display: grid; place-items: center; padding: 12px 0 4px; }
   .yt { position: relative; display: block; padding: 0; border: 0; cursor: var(--hand); overflow: hidden; aspect-ratio: 16 / 9; background: var(--ink); }
-  .yt img, .card :global(iframe.card-media) { width: 100%; height: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border: 0; }
+  .yt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card :global(iframe.card-media) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; }
   .yt-play {
     position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; border-radius: 50%;
     display: grid; place-items: center; color: var(--ink);
@@ -180,10 +195,10 @@ const strands = 36;
     .wire { display: none; }
     .panel { padding: 16px 8px 32px; justify-items: stretch; }
     .card { width: 100%; }
-    /* the open row right above already names it: just the result, the link, the work */
-    .card .card-name, .card-role { display: none; }
-    .card .card-link { grid-row: auto; grid-column: 1 / -1; justify-self: start; margin-top: 10px; }
-    .card-line { margin-top: 0; }
+    /* the open row right above already names it: just the line, the link, the work */
+    .card .card-num, .card .card-name, .card .card-role, .card .card-obj { display: none; }
+    .card-line { display: block; padding-top: 0; }
+    .card-line::before { content: none; }
     .card[data-active='false'] { display: none; }
     .panel:not(.inline) { display: none; }
   }

@@ -1,7 +1,7 @@
 // Copy is verbatim from modern/index.html; see .plans/site-v2-spec.md §1.
 import inpho from '../assets/work/inpho.jpg';
 import harmonization from '../assets/work/harmonization.jpg';
-import csi from '../assets/work/columbia-space-initiative.jpg';
+import csi from '../assets/work/columbia-space-initiative-hud.webp'; // previous: columbia-space-initiative.jpg
 import gptPoster from '../assets/work/project-gpt-plus-poster.jpg';
 import pendulums from '../assets/work/double-pendulums-front.jpg';
 import philodom from '../assets/work/philodom-banner.jpg';
@@ -48,7 +48,7 @@ export const work: Item[] = [
   {
     id: 'csi', name: 'Columbia Space Initiative', role: 'Navigation Lead', icon: 'icon-csi',
     line: 'AR navigation for astronauts on simulated lunar retrieval missions; routes planned around terrain and oxygen supply, built in Unity with headset hardware',
-    image: csi, alt: 'Astronaut heads-up display mockup over the lunar surface',
+    image: csi, alt: 'Astronaut heads-up display over the lunar surface: suit readings, an EVA timer, a traverse map, and arrows leading to the next point of interest',
     link: { href: 'https://columbiaspace.org/', label: 'columbiaspace.org' },
   },
   {
