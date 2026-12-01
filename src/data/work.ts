@@ -21,9 +21,9 @@ export type Item = {
   link?: { href: string; label: string };
 };
 
-// LinkedIn: "B.S. Computer Science, Minor in EE"; modern/index.html: "class of 2030"
+// degree in the user's words (2026-11-30; was "B.S. Computer Science, Minor in EE" from LinkedIn); "class of 2030" from modern/index.html
 export const education: Item[] = [
-  { id: 'columbia', name: 'Columbia University', role: 'B.S. Computer Science, Minor in EE', line: 'class of 2030', icon: 'icon-columbia-crown' },
+  { id: 'columbia', name: 'Columbia University', role: 'B.A. in Computer Science, Minor in Physics', line: 'class of 2030', icon: 'icon-columbia-crown' },
 ];
 
 export const wins: Item[] = [

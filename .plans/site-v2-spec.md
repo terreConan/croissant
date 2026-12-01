@@ -435,3 +435,10 @@ user approves.
 - Cursor: image fallbacks are now stills of the 3D models in their resting pose (`clay-arrow`,
   `clay-hand`, made with the dev-only `cursorStill()`), and the 3D cursor loads on page load with its
   models preloaded on mouse devices, so the handover is seamless.
+
+## Round 16 (2026-11-30)
+
+- Education now reads `B.A. in Computer Science, Minor in Physics` (the user's wording; replaces the
+  LinkedIn `B.S. Computer Science, Minor in EE`).
+- Cloudflare's Git build now passes and deploys every push to main: `wrangler.jsonc` runs
+  `npm run build` before deploying, and the lockfile lists the Linux binaries.
