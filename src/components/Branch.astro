@@ -53,7 +53,7 @@ const strands = 36;
         <p class:list={['card-line', { proof: !item.image && !item.youtube }]}>{item.line}</p>
         {item.link && (
           <a class="card-link" href={item.link.href} target="_blank" rel="noopener">
-            {item.link.label}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            {item.link.label}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6.5 5H11v4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </a>
         )}
         {item.youtube ? (
@@ -69,9 +69,9 @@ const strands = 36;
         ) : item.image ? (
           item.link
             ? <a class="media-link" href={item.link.href} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-                <Image class="card-media" src={item.image} alt="" widths={[480, 720, 1080]} sizes="(min-width: 960px) 520px, calc(100vw - 32px)" formats={['avif', 'webp']} loading="lazy" />
+                <Image class="card-media" src={item.image} alt="" widths={[480, 720, 1080]} sizes="(min-width: 960px) 600px, calc(100vw - 32px)" formats={['avif', 'webp']} loading="lazy" />
               </a>
-            : <Image class="card-media" src={item.image} alt={item.alt ?? ''} widths={[480, 720, 1080]} sizes="(min-width: 960px) 520px, calc(100vw - 32px)" formats={['avif', 'webp']} loading="lazy" />
+            : <Image class="card-media" src={item.image} alt={item.alt ?? ''} widths={[480, 720, 1080]} sizes="(min-width: 960px) 600px, calc(100vw - 32px)" formats={['avif', 'webp']} loading="lazy" />
         ) : (
           <div class="card-clay"><Clay name={item.icon} size={150} /></div>
         )}
@@ -88,9 +88,8 @@ const strands = 36;
     gap: var(--col-gap);
     align-items: center; /* the card sits centred on the list */
   }
-  .list { list-style: none; margin: 0; padding: 0; }
-  .list li { border-top: 1px solid var(--line); }
-  .list li:last-child { border-bottom: 1px solid var(--line); }
+  /* rows are told apart by space, not rules */
+  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
   .row {
     width: 100%;
     display: grid;
@@ -124,33 +123,45 @@ const strands = 36;
 
   /* every card shares one grid cell, so the panel is always as tall as the tallest card:
      switching cards never resizes or re-centres anything, it only cross-fades */
-  .panel { display: grid; justify-items: center; align-items: center; }
+  .panel { display: grid; justify-items: center; align-items: start; } /* titles stay put as cards switch */
   .panel > .card { grid-area: 1 / 1; }
+  /* a case-study plate, not a floating tile: title and link on one line, the result in full ink,
+     then the work itself, large */
   .card {
-    width: min(100%, 520px);
+    width: 100%;
     display: grid;
-    gap: 8px;
-    padding: clamp(20px, 2.6vw, 28px);
-    background: var(--tile);
-    border-radius: var(--r-tile);
-    box-shadow: 0 1px 2px var(--shade), 0 24px 60px -36px var(--shadow-lift);
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
   }
+  .card > * { grid-column: 1 / -1; }
   .card[data-active='false'] { opacity: 0; visibility: hidden; translate: 0 6px; }
   .card { transition: opacity 320ms var(--ease-out), translate 320ms var(--ease-out), visibility 0s linear 320ms; }
   .card[data-active='true'] { transition-delay: 60ms, 60ms, 0s; }
   @media (prefers-reduced-motion: reduce) { .card { translate: none !important; transition: opacity 200ms ease, visibility 0s linear 200ms; } }
-  .card-name { font-size: var(--step-1); letter-spacing: -0.02em; }
-  .card-role { color: var(--ink-2); font-size: var(--step--1); margin-top: -4px; }
-  .card-line { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.55; margin-top: 4px; }
-  .card-line.proof { color: var(--ink); font-size: 1.5rem; letter-spacing: -0.01em; }
+  .card-name { font-size: clamp(1.5rem, 1.15rem + 1vw, 2rem); line-height: 1.1; letter-spacing: -0.035em; font-weight: 650; }
+  /* name and link share the first line */
+  .card .card-name { grid-column: 1; grid-row: 1; align-self: baseline; }
+  .card .card-link { grid-column: 2; grid-row: 1; }
+  .card-role { color: var(--ink-2); font-size: var(--step--1); margin-top: 6px; }
+  .card-line { color: var(--ink); font-size: var(--step-0); line-height: 1.5; letter-spacing: -0.005em; margin-top: 16px; max-width: 50ch; }
+  .card-line.proof { font-size: 1.5rem; letter-spacing: -0.01em; }
   .card-link {
-    justify-self: start; display: inline-flex; align-items: center; gap: 2px;
-    color: var(--link); font-size: var(--step--1); text-decoration: none;
+    align-self: baseline;
+    display: inline-flex; align-items: center; gap: 4px;
+    color: var(--ink-2); font-size: var(--step--1); text-decoration: none;
+    transition: color 150ms ease;
   }
-  .card-link svg { width: 12px; margin-top: 1px; }
-  @media (hover: hover) and (pointer: fine) { .card-link:hover { text-decoration: underline; } }
-  .card :global(.card-media) { width: 100%; height: auto; border-radius: var(--r-media); outline: 1px solid var(--img-edge); outline-offset: -1px; margin-top: 10px; }
-  .media-link { display: block; border-radius: var(--r-media); }
+  .card-link svg { width: 12px; transition: translate 200ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .card-link:hover { color: var(--ink); }
+    .card-link:hover svg { translate: 1px -1px; }
+  }
+  .card :global(.card-media) {
+    width: 100%; height: auto; margin-top: 24px;
+    border-radius: 12px; outline: 1px solid var(--img-edge); outline-offset: -1px;
+    box-shadow: 0 1px 2px var(--shade), 0 30px 60px -34px var(--shadow-lift);
+  }
+  .media-link { display: block; border-radius: 12px; }
   .card-clay { display: grid; place-items: center; padding: 12px 0 4px; }
   .yt { position: relative; display: block; padding: 0; border: 0; cursor: var(--hand); overflow: hidden; aspect-ratio: 16 / 9; background: var(--ink); }
   .yt img, .card :global(iframe.card-media) { width: 100%; height: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border: 0; }
@@ -167,8 +178,12 @@ const strands = 36;
   @media (max-width: 899px) {
     .branch { grid-template-columns: minmax(0, 1fr); }
     .wire { display: none; }
-    .panel { padding: 4px 0 16px; justify-items: stretch; }
+    .panel { padding: 16px 8px 32px; justify-items: stretch; }
     .card { width: 100%; }
+    /* the open row right above already names it: just the result, the link, the work */
+    .card .card-name, .card-role { display: none; }
+    .card .card-link { grid-row: auto; grid-column: 1 / -1; justify-self: start; margin-top: 10px; }
+    .card-line { margin-top: 0; }
     .card[data-active='false'] { display: none; }
     .panel:not(.inline) { display: none; }
   }
