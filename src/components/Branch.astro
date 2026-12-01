@@ -234,8 +234,10 @@ const strands = 36;
       const card = panel.querySelector<HTMLElement>(".card[data-active='true']");
       if (!card) return;
       const c = card.getBoundingClientRect();
+      // land on the middle of the work itself (its image or video), the same spot on every card
+      const m = (card.querySelector('.mount') ?? card).getBoundingClientRect();
       const x1 = r.right - b.left + 8, y1 = r.top - b.top + r.height / 2;
-      const x2 = c.left - b.left - 8, y2 = c.top - b.top + c.height / 2; // the card's middle, so the angle varies by row
+      const x2 = c.left - b.left - 8, y2 = m.top - b.top + m.height / 2;
       if (x2 - x1 < 24) return; // mid-resize, before the layout settles
       const dx = (x2 - x1) * 0.55;
       const live = still.matches ? 0 : 1;

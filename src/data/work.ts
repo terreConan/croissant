@@ -35,13 +35,13 @@ export const wins: Item[] = [
 export const work: Item[] = [
   {
     // ML in the roles and the Space Initiative line: the user's words (2026-12-01)
-    id: 'inpho', name: 'InPhO', role: 'ML Research Assistant', icon: 'icon-inpho-sep',
+    id: 'inpho', name: 'InPhO', role: 'ML Engineer', icon: 'icon-inpho-sep',
     line: 'Restored in the Stanford Encyclopedia of Philosophy for 300,000 weekly readers; incoming P&D Journal for a study on AI substitution for human judgment',
     image: inpho, alt: 'The InPhO Project home page',
     link: { href: 'https://www.inphoproject.org/', label: 'inphoproject.org' },
   },
   {
-    id: 'brown', name: 'Brown University', role: 'Student ML Researcher', icon: 'icon-brown',
+    id: 'brown', name: 'Brown University', role: 'ML Researcher', icon: 'icon-brown',
     line: '1st place in Computer Science and Systems Software at the 71st GSDSEF',
     image: harmonization, alt: 'Research poster: Harmonizing Human Attention and Deep Neural Networks',
     link: { href: '/work/harmonization.pdf', label: 'the poster (pdf)' },
@@ -59,7 +59,7 @@ export const work: Item[] = [
     link: { href: 'https://www.logicolympiad.org/', label: 'logicolympiad.org' },
   },
   {
-    id: 'gpt-plus', name: 'Project GPT Plus', role: 'AI Team Lead', icon: 'icon-camp-lapulapu',
+    id: 'gpt-plus', name: 'Project GPT Plus', role: 'AI Lead', icon: 'icon-camp-lapulapu',
     line: "Engineered storybook AIs for 2000 students at Camp Lapu-lapu Elementary School; w/ director of Northwestern's MS in Data Science",
     image: gptPoster, alt: 'Project GPT Plus demo video', video: '/work/project-gpt-plus.mp4',
   },
