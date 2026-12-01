@@ -23,7 +23,7 @@ export type Item = {
 
 // degree in the user's words (2026-11-30; was "B.S. Computer Science, Minor in EE" from LinkedIn); "class of 2030" from modern/index.html
 export const education: Item[] = [
-  { id: 'columbia', name: 'Columbia University', role: 'B.A. in Computer Science, Minor in Physics', line: 'class of 2030', icon: 'icon-columbia-crown' },
+  { id: 'columbia', name: 'Columbia University', role: 'B.A. Computer Science, Minor in Physics', line: 'class of 2030', icon: 'icon-columbia-crown' },
 ];
 
 export const wins: Item[] = [
