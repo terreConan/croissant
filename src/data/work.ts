@@ -72,14 +72,15 @@ export const sideQuests: Item[] = [
     link: { href: 'https://doublependulums.vercel.app', label: 'doublependulums.vercel.app' },
   },
   {
+    id: 'cutc', name: 'Columbia Undergraduate Trading Competition', icon: 'icon-cutc-lion', // CUTC's lion logo in clay; previous: icon-cutc-team, icon-candlestick-chart
+    // the user's wording (2026-12-01); was 'Algo Trading; server-side & logistics under development'
+    line: 'CUTC is Columbia’s largest and longest standing trading competition. It is hosted every spring between the most talented undergraduates across the country with career fairs and networking opportunities with our sponsors (jane street, SIG, HRT, etc)',
+    image: cutc, alt: 'Competitors at the trading competition',
+  },
+  {
     id: 'philodom', name: 'Philodom', icon: 'icon-philosopher-bust',
     line: 'RAG for conversing with philosophers; accepted to the Philosophy Data Project',
     image: philodom, alt: 'The Philosophy Data Project banner',
     link: { href: 'https://philosophydata.com/', label: 'philosophydata.com' },
-  },
-  {
-    id: 'cutc', name: 'Columbia Undergraduate Trading Competition', icon: 'icon-cutc-team', // previous: icon-candlestick-chart
-    line: 'Algo Trading; server-side & logistics under development',
-    image: cutc, alt: 'Competitors at the trading competition',
   },
 ];
