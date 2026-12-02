@@ -58,14 +58,14 @@ import { stacks } from '../data/photos';
       <Branch id="work" items={work} />
     </section>
 
-    <section class="wrap" id="side-quests" aria-labelledby="side-h">
-      <h2 class="section-head" id="side-h">side quests</h2>
-      <Branch id="side-quests" items={sideQuests} />
-    </section>
-
     <section class="wrap side-by-side" id="wins" aria-labelledby="wins-h">
       <h2 class="section-head" id="wins-h">wins</h2>
       <div class="rows">{wins.map((item) => <Row item={item} />)}</div>
+    </section>
+
+    <section class="wrap" id="side-quests" aria-labelledby="side-h">
+      <h2 class="section-head" id="side-h">side quests</h2>
+      <Branch id="side-quests" items={sideQuests} />
     </section>
 
     <section class="wrap" id="off-the-clock" aria-labelledby="clock-h">
