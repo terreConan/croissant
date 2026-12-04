@@ -1,0 +1,144 @@
+---
+// The scrolling site that came before this (unrouted: Astro skips files starting with _).
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Row from '../components/Row.astro';
+import Branch from '../components/Branch.astro';
+import Strip from '../components/Strip.astro';
+import Contact from '../components/Contact.astro';
+import Films from '../components/Films.astro';
+import Clay from '../components/Clay.astro';
+import { education, work, sideQuests, wins } from '../data/work';
+import { stacks } from '../data/photos';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Andrew Shin</title>
+  <meta name="description" content="andrew shin, cs & ee at columbia." />
+  <meta name="theme-color" content="#fcf8f5" />
+  <link rel="icon" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preload" href="/fonts/raveo-vf.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- the 3D cursor's models, fetched early on mouse devices only, so it can take over right away -->
+  <link rel="preload" href="/clay3d/cursor-arrow-teal.glb" as="fetch" crossorigin media="(hover: hover) and (pointer: fine)" fetchpriority="low" />
+  <link rel="preload" href="/clay3d/cursor-hand-teal.glb" as="fetch" crossorigin media="(hover: hover) and (pointer: fine)" fetchpriority="low" />
+  <script is:inline>
+    document.documentElement.classList.add('js');
+  </script>
+</head>
+<body>
+  <Nav />
+  <main>
+    <Hero />
+
+    <section class="about wrap" id="about" aria-labelledby="about-h">
+      <h2 class="section-head" id="about-h">about</h2>
+      <div class="about-grid" data-clay-host>
+        <p class="about-text">i like the movie <em><button type="button" class="film-link" popovertarget="films">serendipity</button></em>: it’s pretty boggling (and invaluable in a way) to think that the tiniest changes in the past could have meant such a varying future. so i enjoy going out to cafes on a whim, stargazing in the park, or yapping with friends at nighttime.</p>
+        <Clay name="scene-park-walk" size={240} /> {/* previous: scene-park-night */}
+      </div>
+      <Films />
+      <dl class="facts">
+        <div><dt>nostalgic for</dt><dd>san diego, south korea</dd></div>
+        <div><dt>exploring the nooks &amp; crannies of</dt><dd>nyc</dd></div>
+        <div data-clay-host><dt>favorite food</dt><dd class="food"><Clay name="icon-sukiyaki" size={56} /> sukiyaki</dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap side-by-side" id="education" aria-labelledby="edu-h">
+      <h2 class="section-head" id="edu-h">education</h2>
+      <div class="rows">{education.map((item) => <Row item={item} />)}</div>
+    </section>
+
+    <section class="wrap" id="work" aria-labelledby="work-h">
+      <h2 class="section-head" id="work-h">work</h2>
+      <Branch id="work" items={work} />
+    </section>
+
+    <section class="wrap side-by-side" id="wins" aria-labelledby="wins-h">
+      <h2 class="section-head" id="wins-h">wins</h2>
+      <div class="rows">{wins.map((item) => <Row item={item} />)}</div>
+    </section>
+
+    <section class="wrap" id="side-quests" aria-labelledby="side-h">
+      <h2 class="section-head" id="side-h">side quests</h2>
+      <Branch id="side-quests" items={sideQuests} />
+    </section>
+
+    <section class="wrap" id="off-the-clock" aria-labelledby="clock-h">
+      <h2 class="section-head" id="clock-h">off the clock</h2>
+      <div class="strips">{stacks.map((stack) => <Strip stack={stack} />)}</div>
+    </section>
+
+    <Contact />
+  </main>
+
+  <script>
+    import '../scripts/clay';
+    // Firefox ignores -webkit-user-drag, so stop image drags here too
+    addEventListener('dragstart', (e) => { if (e.target instanceof HTMLImageElement) e.preventDefault(); });
+
+    // real 3D clay: only after the page has settled, never for reduced motion or without WebGL
+    const canGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
+    const start = () => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !canGL()) return;
+      import('../scripts/clay3d');
+    };
+    // the background waits for idle too, so it never competes with the first paint
+    const back = () => import('../scripts/backdrop');
+    const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 1200));
+    // three.js waits until a clay object is about to scroll into view (the hero has none)
+    const soon = () => {
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); idle(start); } }, { rootMargin: '300px 0px' });
+      document.querySelectorAll('[data-clay]').forEach((el) => io.observe(el));
+    };
+    // the 3D clay cursor: mouse only, as soon as the page has loaded (three.js loads with it)
+    const cursor = () => {
+      if (!matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches || !canGL()) return;
+      import('../scripts/cursor3d');
+    };
+    const settle = () => { cursor(); idle(back); soon(); }; // the cursor first: it is what you touch
+    if (document.readyState === 'complete') settle(); else addEventListener('load', settle, { once: true });
+  </script>
+</body>
+</html>
+
+<style>
+  .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--col-gap); align-items: center; }
+  .about-text { font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); line-height: 1.38; letter-spacing: -0.015em; max-width: 34ch; }
+  .about-text em { font-style: normal; }
+  /* serendipity opens the films list */
+  .film-link {
+    font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: var(--hand);
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em;
+    transition: text-decoration-color 150ms var(--ease-out), color 150ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) { .film-link:hover { color: var(--accent); } }
+  .facts {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
+    margin: clamp(40px, 6vw, 72px) 0 0;
+  }
+  .facts dt { font-size: var(--step--1); color: var(--ink-2); }
+  .facts dd { margin: 4px 0 0; }
+  .facts .food { display: flex; align-items: center; gap: 10px; margin-top: -6px; }
+
+  /* heading on the left, rows on the right: short sections without the empty sprawl */
+  /* heading and rows share a centre line; the section supplies the space above */
+  .side-by-side { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--col-gap); align-items: center; padding-top: var(--section-space); }
+  .side-by-side .section-head { margin: 0; }
+
+  .strips { display: grid; gap: clamp(32px, 4vw, 48px); }
+
+  @media (max-width: 899px) {
+    .side-by-side { grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 3.6vw, 48px); }
+  }
+  @media (max-width: 640px) {
+    .about-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+    .about-text { justify-self: start; }
+    .facts { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  }
+</style>

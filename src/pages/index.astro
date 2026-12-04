@@ -1,15 +1,55 @@
 ---
+// The homepage, the sky: one screen, no scrolling, on a painted night. Clay planets in four constellations; each
+// opens its own galaxy page (#<id>), you on the moon opens about (#about), the envelope opens say hi
+// (#say-hi). The 3D (src/scripts/sky3d.ts) draws over the planets' picture slots; without it the
+// pictures stay.
 import '../styles/global.css';
-import Nav from '../components/Nav.astro';
-import Hero from '../components/Hero.astro';
-import Row from '../components/Row.astro';
-import Branch from '../components/Branch.astro';
-import Strip from '../components/Strip.astro';
-import Contact from '../components/Contact.astro';
-import Films from '../components/Films.astro';
+import '@fontsource-variable/nunito-sans/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import { Image, getImage } from 'astro:assets';
 import Clay from '../components/Clay.astro';
-import { education, work, sideQuests, wins } from '../data/work';
-import { stacks } from '../data/photos';
+import Films from '../components/Films.astro';
+import Design from '../components/Design.astro';
+import { education, work, wins, sideQuests } from '../data/work';
+import { designs, tools } from '../data/designs';
+import { spots, stars, constellations } from '../data/sky';
+import skyWide from '../assets/sky/sky-plain-wide.jpg'; // previous: sky-*-clouds.jpg
+import skyTall from '../assets/sky/sky-plain-tall.jpg';
+
+const items = [...education, ...work, ...wins, ...sideQuests].filter((i) => spots[i.id]);
+const posters = Object.fromEntries(await Promise.all(items.filter((i) => i.video && i.image).map(async (i) => [i.id, (await getImage({ src: i.image!, format: 'webp', width: Math.min(1080, i.image!.width) })).src])));
+// photos that say less than the system design does (the link is up top instead)
+const noPhoto = new Set(['inpho']);
+
+// the painted sky, wide for screens and tall for phones
+const srcset = async (src: ImageMetadata, widths: number[]) => (await Promise.all(widths.map(async (w) => `${(await getImage({ src, format: 'webp', width: w, quality: 78 })).src} ${w}w`))).join(', ');
+const wideSet = await srcset(skyWide, [1280, 1920, 2688]);
+const tallSet = await srcset(skyTall, [760, 1140, 1520]);
+const wideSrc = (await getImage({ src: skyWide, format: 'webp', width: 1920, quality: 78 })).src;
+
+// constellation lines stop short of the clay and the stars, like a star chart; trims are worked out in
+// pixels on a typical screen for each layout (1440×900 wide, 390×844 tall) and kept as fractions
+const ref = { wide: [1440, 900], tall: [390, 844] } as const;
+const gap = { wide: { planet: 64, star: 9 }, tall: { planet: 40, star: 8 } };
+const at = (id: string, k: 'wide' | 'tall') => (spots[id] ?? stars[id])[k];
+const segments = (k: 'wide' | 'tall') => constellations.flat().map(([a, b]) => {
+  const A = at(a, k), B = at(b, k), [W, H] = ref[k];
+  const len = Math.hypot(((B.x - A.x) / 100) * W, ((B.y - A.y) / 100) * H);
+  const ta = (stars[a] ? gap[k].star : gap[k].planet * (A.s ?? 1)) / len, tb = (stars[b] ? gap[k].star : gap[k].planet * (B.s ?? 1)) / len;
+  return { x1: A.x + (B.x - A.x) * ta, y1: A.y + (B.y - A.y) * ta, x2: B.x - (B.x - A.x) * tb, y2: B.y - (B.y - A.y) * tb };
+}).filter((l) => (l.x2 - l.x1) * (l.x2 - l.x1) + (l.y2 - l.y1) * (l.y2 - l.y1) > 0.5);
+const STAR = '<path d="M12 2.5l2.6 6.3 6.8.5-5.2 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.2-4.4 6.8-.5z" />';
+
+// a few stars that twinkle over the painting; seeded so builds match
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const twinkles = Array.from({ length: 14 }, () => ({ x: rnd() * 100, y: rnd() * 100, r: 1.5 + rnd() * 2, d: 4 + rnd() * 5, o: -rnd() * 8 }));
+
+// the user's line (2026-12-03), replacing the matrix one here
+const hello = 'hey! i’m exploring ai/ml, physical intelligence, and studying cs & physics at columbia.';
+const email = 'andrew.shin@columbia.edu';
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '1x00000000000000000000AA';
+const arrow = '<path d="M5 11 11 5M6.5 5H11v4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />';
 ---
 <!doctype html>
 <html lang="en">
@@ -17,127 +57,444 @@ import { stacks } from '../data/photos';
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Andrew Shin</title>
-  <meta name="description" content="andrew shin, cs & ee at columbia." />
-  <meta name="theme-color" content="#fcf8f5" />
+  <meta name="description" content="andrew shin, cs & physics at columbia." />
+  <meta name="theme-color" content="#1f2c66" />
   <link rel="icon" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <link rel="preload" href="/fonts/raveo-vf.woff2" as="font" type="font/woff2" crossorigin />
-  <!-- the 3D cursor's models, fetched early on mouse devices only, so it can take over right away -->
   <link rel="preload" href="/clay3d/cursor-arrow-teal.glb" as="fetch" crossorigin media="(hover: hover) and (pointer: fine)" fetchpriority="low" />
   <link rel="preload" href="/clay3d/cursor-hand-teal.glb" as="fetch" crossorigin media="(hover: hover) and (pointer: fine)" fetchpriority="low" />
-  <script is:inline>
-    document.documentElement.classList.add('js');
-  </script>
+  <script is:inline>document.documentElement.classList.add('js');</script>
+  <noscript><style>.sky-page { overflow: auto !important; } main { position: static !important; } [data-panel] { position: relative !important; opacity: 1 !important; visibility: visible !important; min-height: 100vh; }</style></noscript>
 </head>
-<body>
-  <Nav />
-  <main>
-    <Hero />
+<body class="sky-page">
+  <div class="space" aria-hidden="true">
+    <picture>
+      <source media="(max-aspect-ratio: 4/5)" srcset={tallSet} sizes="100vw" />
+      <img class="paint" src={wideSrc} srcset={wideSet} sizes="100vw" alt="" fetchpriority="high" decoding="async" />
+    </picture>
+    {twinkles.map((t) => <i class="tw" style={`left:${t.x.toFixed(2)}%;top:${t.y.toFixed(2)}%;--r:${t.r.toFixed(1)}px;--d:${t.d.toFixed(1)}s;animation-delay:${t.o.toFixed(1)}s`} />)}
+  </div>
+  <canvas class="sky-gl" aria-hidden="true" data-gl></canvas>
 
-    <section class="about wrap" id="about" aria-labelledby="about-h">
-      <h2 class="section-head" id="about-h">about</h2>
-      <div class="about-grid" data-clay-host>
-        <p class="about-text">i like the movie <em><button type="button" class="film-link" popovertarget="films">serendipity</button></em>: it’s pretty boggling (and invaluable in a way) to think that the tiniest changes in the past could have meant such a varying future. so i enjoy going out to cafes on a whim, stargazing in the park, or yapping with friends at nighttime.</p>
-        <Clay name="scene-park-walk" size={240} /> {/* previous: scene-park-night */}
-      </div>
-      <Films />
-      <dl class="facts">
-        <div><dt>nostalgic for</dt><dd>san diego, south korea</dd></div>
-        <div><dt>exploring the nooks &amp; crannies of</dt><dd>nyc</dd></div>
-        <div data-clay-host><dt>favorite food</dt><dd class="food"><Clay name="icon-sukiyaki" size={56} /> sukiyaki</dd></div>
-      </dl>
+  <button type="button" class="back hit" data-back hidden>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    back
+  </button>
+
+  <main data-view="sky">
+    <section class="sky on" data-panel="sky" aria-labelledby="sky-h">
+      <header class="title">
+        <h1 id="sky-h">andrew shin</h1>
+        <p>{hello}</p>
+      </header>
+
+      <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {(['wide', 'tall'] as const).map((k) => (
+          <g class={k}>{segments(k).map((l) => <line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />)}</g>
+        ))}
+      </svg>
+      {Object.entries(stars).map(([, p]) => (
+        <svg class="cstar" viewBox="0 0 24 24" aria-hidden="true" style={`--x:${p.wide.x};--y:${p.wide.y};--tx:${p.tall.x};--ty:${p.tall.y}`} set:html={STAR} />
+      ))}
+
+      <ul class="planets" role="list">
+        {items.map((item) => {
+          const { wide: w, tall: t } = spots[item.id];
+          return (
+            <li style={`--x:${w.x};--y:${w.y};--s:${w.s ?? 1};--tx:${t.x};--ty:${t.y};--ts:${t.s ?? 1}`}>
+              <a class="planet" href={`#${item.id}`} data-go={item.id}>
+                <span class="slot" data-model={item.icon} data-key={item.id}><Clay name={item.icon} size={120} eager /></span>
+                <span class="label">{item.short}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+
+      <a class="moon" href="#about" data-go="about">
+        <span class="slot" data-model="me-crescent-big-kao" data-key="about"><Clay name="me-crescent-big-kao" size={240} eager /></span>
+        <span class="label">about me</span>
+      </a>
+      <a class="envelope" href="#say-hi" data-go="say-hi">
+        <span class="slot" data-model="icon-envelope" data-key="say-hi"><Clay name="icon-envelope" size={96} eager /></span>
+        <span class="label">say hi</span>
+      </a>
     </section>
 
-    <section class="wrap side-by-side" id="education" aria-labelledby="edu-h">
-      <h2 class="section-head" id="edu-h">education</h2>
-      <div class="rows">{education.map((item) => <Row item={item} />)}</div>
-    </section>
+    {items.map((item) => {
+      const skills = tools[item.id] ?? item.skills;
+      // the full name only when it adds something the galaxy's name doesn't (not "Brown University" under "The Brown Galaxy")
+      const acronym = item.name.split(/\s+/).map((w) => w[0]).join('');
+      const role = [item.role, !item.name.includes(item.short) && acronym !== item.short && item.name].filter(Boolean).join(', ');
+      const text = item.detail ?? item.line;
+      return (
+        <article class="detail" data-panel={item.id} aria-labelledby={`h-${item.id}`} inert>
+          <div class="stage"><span class="slot" data-stage={item.id}><Clay name={item.icon} size={280} /></span></div>
+          <div class="copy"><div class="copy-in">
+            <h2 id={`h-${item.id}`} tabindex="-1">The {item.short} Galaxy</h2>
+            {role && <p class="role">{role}</p>}
+            {item.link && <a class="out" href={item.link.href} target="_blank" rel="noopener">{item.link.label}<svg viewBox="0 0 16 16" aria-hidden="true" set:html={arrow} /></a>}
+            {item.stats && (
+              <ul class="stats" role="list">
+                {item.stats.map((s) => <li><span class="n">{s.n}</span> <span class="l">{s.label}</span></li>)}
+              </ul>
+            )}
+            {text && <p class="text">{text}</p>}
+            {item.youtube ? (
+              <button type="button" class="yt media" data-yt={item.youtube.id} data-title={item.youtube.title} aria-label={`play video: ${item.youtube.title}`}>
+                <img src={`https://i.ytimg.com/vi/${item.youtube.id}/maxresdefault.jpg`} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+                <span class="yt-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span>
+              </button>
+            ) : !item.video && item.image && !noPhoto.has(item.id) && (
+              <Image class="media" src={item.image} alt={item.alt ?? ''} widths={[480, 720, 1200]} sizes="(min-width: 761px) 560px, calc(100vw - 40px)" formats={['avif', 'webp']} loading="lazy" />
+            )}
+            {designs[item.id] && <Design id={item.id} design={designs[item.id]} />}
+            {item.video && (
+              // a demo reads best after the design it shows
+              <video class="media" controls preload="none" playsinline poster={posters[item.id]} width={item.image?.width} height={item.image?.height}>
+                <source src={item.video} type="video/mp4" />
+              </video>
+            )}
+            {skills && (
+              <div class="skills"><p class="cap">tools</p><p>{skills.join(' · ')}</p></div>
+            )}
+          </div></div>
+        </article>
+      );
+    })}
 
-    <section class="wrap" id="work" aria-labelledby="work-h">
-      <h2 class="section-head" id="work-h">work</h2>
-      <Branch id="work" items={work} />
-    </section>
+    <article class="detail about-page" data-panel="about" aria-labelledby="h-about" inert>
+      <div class="stage"><span class="slot" data-stage="about"><Clay name="me-crescent-big-kao" size={280} /></span></div>
+      <div class="copy"><div class="copy-in">
+        <h2 id="h-about" class="visually-hidden" tabindex="-1">about me</h2>
+        <p class="text">i like the movie <button type="button" class="film-link" popovertarget="films">serendipity</button>: it’s pretty boggling (and invaluable in a way) to think that the tiniest changes in the past could have meant such a varying future. so i enjoy going out to cafes on a whim, stargazing in the park, or yapping with friends at nighttime.</p>
+        <dl class="facts">
+          <div><dt>nostalgic for</dt><dd>san diego, south korea</dd></div>
+          <div><dt>exploring the nooks &amp; crannies of</dt><dd>nyc</dd></div>
+          <div><dt>favorite food</dt><dd class="food"><Clay name="icon-sukiyaki" size={44} eager /> sukiyaki</dd></div>
+        </dl>
+      </div></div>
+    </article>
 
-    <section class="wrap side-by-side" id="wins" aria-labelledby="wins-h">
-      <h2 class="section-head" id="wins-h">wins</h2>
-      <div class="rows">{wins.map((item) => <Row item={item} />)}</div>
-    </section>
-
-    <section class="wrap" id="side-quests" aria-labelledby="side-h">
-      <h2 class="section-head" id="side-h">side quests</h2>
-      <Branch id="side-quests" items={sideQuests} />
-    </section>
-
-    <section class="wrap" id="off-the-clock" aria-labelledby="clock-h">
-      <h2 class="section-head" id="clock-h">off the clock</h2>
-      <div class="strips">{stacks.map((stack) => <Strip stack={stack} />)}</div>
-    </section>
-
-    <Contact />
+    <!-- say hi: same page as a galaxy, the envelope on the stage; the form is wired by src/scripts/hi.ts -->
+    <article class="detail hi" data-panel="say-hi" aria-labelledby="h-hi" inert>
+      <div class="stage"><span class="slot" data-stage="say-hi"><Clay name="icon-envelope" size={280} /></span></div>
+      <div class="copy"><div class="copy-in">
+        <h2 id="h-hi" tabindex="-1">say hi</h2>
+        <nav class="elsewhere" aria-label="elsewhere">
+          <a href="https://github.com/terreConan" target="_blank" rel="noopener">github</a>
+          <a href="https://www.linkedin.com/in/andshin/" target="_blank" rel="noopener">linkedin</a>
+          <a href="https://www.instagram.com/s.hin.a/" target="_blank" rel="noopener">instagram</a>
+        </nav>
+        <form class="letter" action="/api/hi" method="post" data-hi data-sitekey={siteKey} data-theme="dark" novalidate>
+          <div class="field">
+            <span class="flabel">to</span>
+            <span class="value">{email}</span>
+            <button type="button" class="copy-btn hit" data-copy={email} aria-label="copy email address">copy</button>
+          </div>
+          <label class="field"><span class="flabel">from</span><input name="email" type="email" autocomplete="email" placeholder="your email" required maxlength="254" /></label>
+          <label class="field"><span class="flabel">subject</span><input name="subject" type="text" placeholder="what’s up" required maxlength="150" /></label>
+          <label class="field message"><span class="flabel">message</span><textarea name="message" rows="5" placeholder="say anything" required maxlength="5000"></textarea></label>
+          <label class="trap" aria-hidden="true">website <input name="website" tabindex="-1" autocomplete="off" /></label>
+          <div class="send-row">
+            <div class="captcha" data-captcha></div>
+            <p class="status" role="status" aria-live="polite" data-status></p>
+            <button type="submit" class="send">send</button>
+          </div>
+          <noscript><p class="status">or email <a href={`mailto:${email}`}>{email}</a></p></noscript>
+        </form>
+        <p class="foot">© 2026 Andrew Shin</p>
+      </div></div>
+    </article>
   </main>
+  <Films />
 
   <script>
-    import '../scripts/clay';
-    // Firefox ignores -webkit-user-drag, so stop image drags here too
-    addEventListener('dragstart', (e) => { if (e.target instanceof HTMLImageElement) e.preventDefault(); });
+    import '../scripts/hi';
+    const main = document.querySelector('main')!;
+    const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+    const back = document.querySelector<HTMLButtonElement>('[data-back]')!;
+    const name = 'Andrew Shin';
+    let fromSky = false;
 
-    // real 3D clay: only after the page has settled, never for reduced motion or without WebGL
+    // YouTube: a thumbnail until played; put back when its page closes, so nothing keeps playing
+    const players = new Map<HTMLIFrameElement, HTMLElement>();
+    document.querySelectorAll<HTMLButtonElement>('[data-yt]').forEach((b) => b.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.className = 'media';
+      f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`;
+      f.title = b.dataset.title!;
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      players.set(f, b);
+      b.replaceWith(f);
+    }));
+    const hush = (p: HTMLElement) => {
+      p.querySelectorAll('video').forEach((v) => v.pause());
+      p.querySelectorAll('iframe').forEach((f) => { const b = players.get(f); if (b) { f.replaceWith(b); players.delete(f); } });
+    };
+
+    function render() {
+      const id = decodeURIComponent(location.hash.slice(1));
+      const view = id && id !== 'sky' && panels.some((p) => p.dataset.panel === id) ? id : 'sky';
+      const prev = main.dataset.view;
+      main.dataset.view = view;
+      for (const p of panels) {
+        const on = p.dataset.panel === view;
+        p.classList.toggle('on', on);
+        p.inert = !on;
+        if (!on) hush(p);
+      }
+      back.hidden = view === 'sky';
+      const h = document.querySelector<HTMLElement>(`[data-panel="${view}"] h2`);
+      document.title = view === 'sky' ? name : `${view === 'about' ? 'about' : h?.textContent} · ${name}`;
+      if (prev === view) return;
+      if (view === 'sky') document.querySelector<HTMLElement>(`[data-go="${prev}"]`)?.focus({ preventScroll: true });
+      else (h ?? back).focus({ preventScroll: true });
+    }
+    addEventListener('hashchange', render);
+    render();
+
+    document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', () => { fromSky = true; }));
+    back.addEventListener('click', () => {
+      if (fromSky) { fromSky = false; history.back(); return; }
+      history.pushState(null, '', location.pathname + location.search);
+      render();
+    });
+    addEventListener('keydown', (e) => {
+      // the 3D cursor is a popover too, so only a real one (films, a diagram) keeps Esc for itself
+      if (e.key === 'Escape' && main.dataset.view !== 'sky' && !document.querySelector(':popover-open:not(.cursor-3d)')) back.click();
+    });
+
     const canGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
-    const start = () => {
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !canGL()) return;
-      import('../scripts/clay3d');
+    const settle = () => {
+      const moving = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (moving && canGL()) import('../scripts/sky3d');
+      if (moving && matchMedia('(hover: hover) and (pointer: fine)').matches && canGL()) import('../scripts/cursor3d');
     };
-    // the background waits for idle too, so it never competes with the first paint
-    const back = () => import('../scripts/backdrop');
-    const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 1200));
-    // three.js waits until a clay object is about to scroll into view (the hero has none)
-    const soon = () => {
-      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); idle(start); } }, { rootMargin: '300px 0px' });
-      document.querySelectorAll('[data-clay]').forEach((el) => io.observe(el));
-    };
-    // the 3D clay cursor: mouse only, as soon as the page has loaded (three.js loads with it)
-    const cursor = () => {
-      if (!matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches || !canGL()) return;
-      import('../scripts/cursor3d');
-    };
-    const settle = () => { cursor(); idle(back); soon(); }; // the cursor first: it is what you touch
     if (document.readyState === 'complete') settle(); else addEventListener('load', settle, { once: true });
   </script>
 </body>
 </html>
 
 <style>
-  .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--col-gap); align-items: center; }
-  .about-text { font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); line-height: 1.38; letter-spacing: -0.015em; max-width: 34ch; }
-  .about-text em { font-style: normal; }
-  /* serendipity opens the films list */
+  .sky-page {
+    --night: #1f2c66;
+    --star: #f3f1ec;
+    --star-2: rgb(236 234 240 / 0.72);
+    --gold: #f3c75a; /* the storybook's star yellow */
+    --edge: rgb(255 255 255 / 0.16);
+    --text: 'Nunito Sans Variable', 'Avenir Next', Avenir, system-ui, sans-serif; /* close to Avenir */
+    --mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace; /* small spaced-out labels */
+    --p: clamp(64px, 12vmin, 136px); /* planet size */
+    background: var(--night);
+    color: var(--star);
+    font: 400 1.0625rem / 1.65 var(--text);
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .sky-page::before { display: none; }
+  .sky-page :global(::selection) { background: var(--gold); color: #1b2550; }
+  .sky-page :global(:focus-visible) { outline-color: var(--gold); }
+
+  /* the painting, softened a touch more, with grain and darker edges so the clay reads on top */
+  .space { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--night); }
+  .paint { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(0.6px); scale: 1.01; }
+  .space::before { content: ''; position: absolute; inset: 0; z-index: 1; background: radial-gradient(120% 100% at 50% 45%, transparent 55%, rgb(8 10 30 / 0.5)); }
+  .space::after {
+    content: ''; position: absolute; inset: -50%; z-index: 1; opacity: 0.16; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .tw {
+    position: absolute; z-index: 1; width: var(--r); height: var(--r); border-radius: 50%; translate: -50% -50%;
+    background: rgb(255 236 180); box-shadow: 0 0 calc(var(--r) * 2) calc(var(--r) * 0.5) rgb(255 220 140 / 0.3); filter: blur(0.5px); opacity: 0.5;
+  }
+  @media (prefers-reduced-motion: no-preference) { .tw { animation: twinkle var(--d) ease-in-out infinite alternate; } }
+  @keyframes twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+
+  .sky-gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  main { position: fixed; inset: 0; z-index: 2; }
+
+  /* views cross-fade; only the open one takes focus and clicks (inert set by the script) */
+  [data-panel] { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 450ms var(--ease-out), visibility 0s linear 450ms; }
+  [data-panel].on { opacity: 1; visibility: visible; transition: opacity 600ms var(--ease-out) 150ms, visibility 0s; }
+  .sky[data-panel]:not(.on) { scale: 1.04; }
+  .sky[data-panel] { transition-property: opacity, visibility, scale; transition-duration: 450ms, 0s, 700ms; }
+
+  .title { position: absolute; left: clamp(20px, 4vw, 48px); top: clamp(18px, 4vh, 40px); max-width: 34ch; }
+  .title h1 { font: 700 clamp(1.5rem, 1.2rem + 1vw, 2.125rem) / 1.05 var(--text); letter-spacing: -0.015em; }
+  .title p { margin-top: 10px; font-size: 0.9375rem; line-height: 1.55; color: var(--star-2); }
+
+  /* constellations: thin solid lines with a soft glow, so each group reads as one figure */
+  .lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* a dotted trail of little gold points, like a hand-inked star chart */
+  .lines line { stroke: rgb(243 199 90 / 0.8); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 0.1 9; vector-effect: non-scaling-stroke; }
+  .cstar { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 20px; translate: -50% -50%; fill: var(--gold); filter: drop-shadow(0 0 4px rgb(243 199 90 / 0.55)); }
+  @media (prefers-reduced-motion: no-preference) { .cstar { animation: twinkle 5s ease-in-out infinite alternate; } .cstar:nth-of-type(2n) { animation-duration: 7s; } }
+  .lines .tall { display: none; }
+
+  .planets { list-style: none; margin: 0; padding: 0; }
+  .planets li { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); translate: -50% -50%; }
+  .planet, .moon, .envelope { position: relative; display: block; color: inherit; text-decoration: none; border-radius: 50%; }
+  .slot { display: block; width: 100%; aspect-ratio: 1; }
+  .slot :global(.clay) { width: 100%; height: 100%; }
+  .sky-page :global(.clay.is-3d::after) { display: none; } /* no contact shadow in space */
+  /* the scrolling page's pop-in (clay.ts) isn't loaded here: pictures show as they are until the 3D takes over */
+  .sky-page :global(.clay) { scale: 1; opacity: 1; }
+  .planet { width: calc(var(--p) * var(--s)); }
+  .label {
+    position: absolute; left: 50%; top: 100%; translate: -50% 4px; white-space: nowrap;
+    font: 500 0.75rem / 1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase;
+    color: rgb(243 241 236 / 0.86); text-shadow: 0 1px 6px rgb(10 12 40 / 0.8); transition: color 200ms var(--ease-out);
+  }
+  .moon { position: absolute; right: clamp(8px, 3vw, 44px); top: clamp(8px, 3vh, 32px); width: clamp(150px, 30vmin, 320px); }
+  .envelope { position: absolute; right: clamp(20px, 4vw, 52px); bottom: clamp(30px, 5vh, 52px); width: clamp(54px, 8vmin, 84px); }
+  @media (hover: hover) and (pointer: fine) {
+    .planet:hover .label, .moon:hover .label, .envelope:hover .label { color: var(--gold); }
+  }
+  [data-go]:focus-visible { outline-offset: 6px; }
+  [data-go]:focus-visible .label { color: var(--gold); }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-go] .slot { transition: scale 400ms var(--spring); }
+    @media (hover: hover) { [data-go]:hover .slot { scale: 1.08; } }
+  }
+
+  /* phones and tall windows: the constellations stand up */
+  @media (max-aspect-ratio: 4/5) {
+    .sky-page { --p: clamp(56px, 15vw, 118px); }
+    .planets li { left: calc(var(--tx) * 1%); top: calc(var(--ty) * 1%); }
+    .planet { width: calc(var(--p) * var(--ts)); }
+    .lines .wide { display: none; }
+    .lines .tall { display: inline; }
+    .cstar { left: calc(var(--tx) * 1%); top: calc(var(--ty) * 1%); width: 15px; }
+    .title { max-width: 56vw; }
+    .moon { width: clamp(128px, 40vw, 220px); right: 1vw; }
+  }
+
+  /* small upright phones (iPhone SE size): smaller planets and labels so the figures don't touch */
+  @media (max-aspect-ratio: 4/5) and (max-height: 680px) {
+    .sky-page { --p: clamp(48px, 13vw, 80px); }
+    .label { font-size: 0.625rem; letter-spacing: 0.1em; }
+    .title p { font-size: 0.8125rem; }
+    .envelope { width: 48px; bottom: 18px; }
+  }
+
+  /* phones held sideways: a short screen, so the figures sit in the band under a smaller title */
+  @media (max-height: 520px) and (min-aspect-ratio: 4/5) {
+    .title h1 { font-size: 1.25rem; }
+    .title p { margin-top: 4px; font-size: 0.75rem; max-width: 30ch; }
+    .planets li { top: calc(17% + var(--y) * 0.76%); }
+    .cstar { top: calc(17% + var(--y) * 0.76%); }
+    .lines { top: 17%; height: 76%; }
+    .label { font-size: 0.625rem; }
+    .moon { width: clamp(100px, 28vmin, 160px); }
+  }
+
+  .back {
+    position: fixed; z-index: 3; left: clamp(12px, 3vw, 36px); top: clamp(12px, 3vh, 32px);
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 6px;
+    font: 500 0.75rem / 1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--star);
+    background: none; border: 0; cursor: var(--hand); transition: color 150ms ease;
+  }
+  .back[hidden] { display: none; }
+  .back svg { width: 15px; }
+  @media (hover: hover) and (pointer: fine) { .back:hover { color: var(--gold); } }
+
+  /* a galaxy: the clay big on the left (drawn by the 3D), the write-up on the right, on a soft dark wash */
+  .detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .detail::before { content: ''; position: absolute; inset: 0 0 0 42%; background: linear-gradient(90deg, transparent, rgb(12 16 40 / 0.55) 22%); pointer-events: none; z-index: -1; }
+  .stage { display: grid; place-items: center; }
+  .stage .slot { width: min(30vw, 50vh); }
+  .copy { overflow-y: auto; overscroll-behavior: contain; display: flex; padding: 88px clamp(24px, 6vw, 96px) 56px 0; }
+  .copy-in { margin-block: auto; width: 100%; max-width: 580px; }
+  .detail h2 { font: 700 clamp(2rem, 1.5rem + 1.6vw, 2.875rem) / 1.05 var(--text); letter-spacing: -0.02em; outline: none; }
+  .role { margin-top: 10px; color: var(--star-2); }
+  .out {
+    display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; color: var(--gold); text-decoration: none;
+    font: 500 0.75rem / 1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .out svg { width: 14px; }
+  @media (hover: hover) and (pointer: fine) { .out:hover { text-decoration: underline; text-underline-offset: 4px; } }
+  .stats { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 10px; }
+  .stats li { display: flex; align-items: baseline; gap: 14px; color: var(--star-2); line-height: 1.35; }
+  .stats .n { flex: none; font: 700 clamp(1.625rem, 1.3rem + 0.9vw, 2.125rem) / 1 var(--mono); letter-spacing: -0.02em; color: var(--gold); }
+  .text { margin-top: 22px; color: rgb(243 241 236 / 0.9); max-width: 58ch; }
+  .media { display: block; width: 100%; height: auto; margin-top: 26px; border-radius: 12px; outline: 1px solid var(--edge); outline-offset: -1px; background: #0c0e12; }
+  .detail :global(iframe.media) { aspect-ratio: 16 / 9; border: 0; }
+  .yt { position: relative; padding: 0; border: 0; cursor: var(--hand); overflow: hidden; aspect-ratio: 16 / 9; }
+  .yt img { width: 100%; height: 100%; object-fit: cover; }
+  .yt-play {
+    position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; width: 64px; height: 64px; border-radius: 50%;
+    display: grid; place-items: center; color: #fff; background: rgb(10 14 36 / 0.55);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: scale 200ms var(--ease-out);
+  }
+  .yt-play svg { width: 26px; translate: 2px 0; }
+  @media (hover: hover) and (pointer: fine) { .yt:hover .yt-play { scale: 1.06; } }
+  .skills { margin-top: 30px; }
+  .skills .cap, .facts dt, .flabel {
+    font: 500 0.75rem / 1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--star-2);
+  }
+  .skills p:last-child { margin-top: 10px; line-height: 1.7; color: rgb(243 241 236 / 0.9); }
+
   .film-link {
-    font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: var(--hand);
+    font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: var(--hand);
     text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em;
-    transition: text-decoration-color 150ms var(--ease-out), color 150ms var(--ease-out);
   }
-  @media (hover: hover) and (pointer: fine) { .film-link:hover { color: var(--accent); } }
-  .facts {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
-    margin: clamp(40px, 6vw, 72px) 0 0;
+  @media (hover: hover) and (pointer: fine) { .film-link:hover { color: var(--gold); } }
+  /* the films list (Films.astro), in the night's colours instead of the scrolling page's white card */
+  .sky-page :global(.films) { background: #182457; color: var(--star); border-color: rgb(255 255 255 / 0.18); box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.7); }
+  .sky-page :global(.films::backdrop) { background: rgb(6 10 30 / 0.55); }
+  .sky-page :global(.films h3) { font: 500 0.8125rem / 1.2 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+  .sky-page :global(.films li) { font-size: 0.9375rem; color: rgb(243 241 236 / 0.9); }
+  .sky-page :global(.films .close) { background: rgb(255 255 255 / 0.08); color: var(--star); }
+  .about-page h2 { font-size: clamp(1.5rem, 1.15rem + 1.1vw, 2.125rem); line-height: 1.25; letter-spacing: -0.015em; }
+  .facts { display: grid; gap: 18px; margin: 30px 0 0; }
+  .facts dd { margin: 6px 0 0; }
+  .facts .food { display: flex; align-items: center; gap: 8px; margin-top: 0; }
+
+  /* say hi: links like a site's top bar, then a plain form of underlined lines */
+  .elsewhere { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 16px; }
+  .elsewhere a { font: 500 0.8125rem / 1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--star); text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) { .elsewhere a:hover { color: var(--gold); } }
+  .letter { margin-top: 30px; }
+  .field { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgb(255 255 255 / 0.22); }
+  .field:focus-within { border-bottom-color: var(--gold); }
+  .field:has(:user-invalid) { border-bottom-color: #f08a7a; }
+  .field input, .field textarea { grid-column: 2 / -1; width: 100%; border: 0; padding: 0; background: transparent; color: var(--star); font: inherit; outline: none; resize: vertical; }
+  .field input::placeholder, .field textarea::placeholder { color: rgb(236 234 240 / 0.4); }
+  .message { align-items: start; }
+  .value { overflow-wrap: anywhere; }
+  .copy-btn, .send {
+    font: 600 0.75rem / 1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; cursor: var(--hand);
+    color: var(--star); background: transparent; border: 1.5px solid rgb(255 255 255 / 0.8); border-radius: 6px;
   }
-  .facts dt { font-size: var(--step--1); color: var(--ink-2); }
-  .facts dd { margin: 4px 0 0; }
-  .facts .food { display: flex; align-items: center; gap: 10px; margin-top: -6px; }
+  .copy-btn { padding: 5px 9px; border-color: rgb(255 255 255 / 0.35); }
+  .copy-btn:global(.done) { color: var(--gold); border-color: var(--gold); }
+  .send { padding: 10px 20px; color: var(--gold); }
+  .send:disabled { opacity: 0.5; cursor: progress; }
+  @media (hover: hover) and (pointer: fine) { .copy-btn:hover, .send:hover { background: rgb(255 255 255 / 0.08); } }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .send-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 20px; flex-wrap: wrap; }
+  .captcha:empty { display: none; }
+  .status { flex: 1; min-width: 12ch; font-size: 0.875rem; color: var(--star-2); }
+  .status[data-tone='ok'] { color: #9ee0b8; }
+  .status[data-tone='err'] { color: #f08a7a; }
+  .foot { margin-top: 40px; font: 500 0.6875rem / 1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--star-2); }
 
-  /* heading on the left, rows on the right: short sections without the empty sprawl */
-  /* heading and rows share a centre line; the section supplies the space above */
-  .side-by-side { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--col-gap); align-items: center; padding-top: var(--section-space); }
-  .side-by-side .section-head { margin: 0; }
-
-  .strips { display: grid; gap: clamp(32px, 4vw, 48px); }
-
-  @media (max-width: 899px) {
-    .side-by-side { grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 3.6vw, 48px); }
+  /* phones, and tablets held upright: the clay on top, the write-up under it, one column */
+  @media (max-width: 760px), (max-aspect-ratio: 4/5) {
+    .detail { display: block; overflow-y: auto; overscroll-behavior: contain; }
+    .detail::before { inset: 0; background: rgb(12 16 40 / 0.4); position: fixed; }
+    .stage { height: min(44vh, 360px); padding-top: 40px; }
+    .stage .slot { width: min(54vw, 30vh); }
+    .copy { display: block; overflow: visible; padding: 8px clamp(20px, 7vw, 72px) 56px; }
+    .copy-in { margin-inline: auto; max-width: 620px; }
+    .field { grid-template-columns: 76px minmax(0, 1fr) auto; }
+    /* the page scrolls under it: a small frosted pill keeps it readable */
+    .back { padding: 9px 14px 9px 10px; border-radius: 999px; background: rgb(20 30 80 / 0.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+    .back:focus-visible { border-radius: 999px; }
   }
-  @media (max-width: 640px) {
-    .about-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-    .about-text { justify-self: start; }
-    .facts { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-panel], [data-panel].on { transition: opacity 200ms linear, visibility 0s; scale: none !important; }
   }
 </style>
